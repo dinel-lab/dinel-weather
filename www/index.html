@@ -122,7 +122,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-sky-950 via-slate-900 to-teal-950 text-slate-100 antialiased">
+<body class="min-h-screen overflow-x-hidden bg-gradient-to-br from-sky-950 via-slate-900 to-teal-950 text-slate-100 antialiased">
   <!-- Fluid AMOLED transition elements -->
   <div id="amoledWaveRing" aria-hidden="true"></div>
   <div id="amoledWaveRipple" aria-hidden="true"></div>
@@ -356,23 +356,23 @@
     <div id="swipeStage" class="min-h-[420px] select-none sm:select-auto">
 
       <!-- PANEL 1: NOW (Clean, Uncluttered Homepage) -->
-      <section data-panel="now" class="tab-panel dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-7 sm:p-10 shadow-2xl space-y-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-8">
-          <div class="flex items-center gap-6">
-            <div id="heroEmoji" class="text-7xl sm:text-8xl leading-none select-none drop-shadow-lg" aria-hidden="true">🌤️</div>
-            <div>
-              <p class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-sky-300">Combined Forecast</p>
-              <div class="flex items-baseline gap-2 mt-1">
-                <span id="heroTemp" class="text-6xl sm:text-7xl font-extrabold tracking-tight text-white">--°</span>
-                <span class="text-2xl text-slate-300 font-semibold">C</span>
+      <section data-panel="now" class="tab-panel dw-card overflow-hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-5 sm:p-9 shadow-2xl space-y-6 sm:space-y-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-8">
+          <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+            <div id="heroEmoji" class="text-6xl sm:text-8xl leading-none select-none drop-shadow-lg shrink-0" aria-hidden="true">🌤️</div>
+            <div class="min-w-0">
+              <p class="text-[11px] sm:text-sm font-semibold uppercase tracking-wider text-sky-300">Combined Forecast</p>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="heroTemp" class="text-5xl sm:text-7xl font-extrabold tracking-tight text-white leading-none">--°</span>
+                <span class="text-xl sm:text-2xl text-slate-300 font-semibold">C</span>
               </div>
-              <p id="heroCondition" class="text-lg sm:text-xl text-slate-200 font-semibold mt-1.5">Fetching forecast...</p>
+              <p id="heroCondition" class="text-base sm:text-xl text-slate-200 font-semibold mt-1.5 truncate">Fetching forecast...</p>
             </div>
           </div>
 
           <!-- Quick Model Badge -->
-          <div class="dw-subcard rounded-2xl bg-slate-950/50 border border-white/10 px-5 py-4 flex flex-col gap-1.5 sm:text-right">
-            <span id="agreementBadgeHome" class="inline-flex sm:self-end items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200">
+          <div class="dw-subcard rounded-2xl bg-slate-950/50 border border-white/10 px-4 py-3.5 flex flex-col gap-1.5 sm:text-right">
+            <span id="agreementBadgeHome" class="inline-flex self-start sm:self-end items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200">
               Checking Agreement...
             </span>
             <p id="blendSummaryHome" class="text-xs text-slate-400">
@@ -381,27 +381,27 @@
           </div>
         </div>
 
-        <!-- Spacious Big-Icon Metrics -->
-        <div class="grid grid-cols-3 gap-4 sm:gap-5">
-          <div class="dw-subcard rounded-3xl bg-slate-900/50 border border-white/10 p-5 sm:p-6 text-center space-y-2">
-            <div class="text-3xl sm:text-4xl" aria-hidden="true">💧</div>
-            <p class="text-xs sm:text-sm text-slate-400 font-medium">Rain</p>
-            <p id="heroRain" class="text-xl sm:text-2xl font-bold text-sky-300">-- mm</p>
+        <!-- Spacious Big-Icon Metrics (mobile-safe sizing) -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-5">
+          <div class="dw-subcard rounded-2xl sm:rounded-3xl bg-slate-900/50 border border-white/10 px-2 py-3.5 sm:p-6 text-center flex flex-col items-center justify-center gap-1.5 min-w-0">
+            <div class="text-2xl sm:text-4xl leading-none" aria-hidden="true">💧</div>
+            <p class="text-[11px] sm:text-sm text-slate-400 font-medium">Rain</p>
+            <p id="heroRain" class="text-sm sm:text-2xl font-bold text-sky-300 whitespace-nowrap">-- mm</p>
           </div>
-          <div class="dw-subcard rounded-3xl bg-slate-900/50 border border-white/10 p-5 sm:p-6 text-center space-y-2">
-            <div class="text-3xl sm:text-4xl" aria-hidden="true">☁️</div>
-            <p class="text-xs sm:text-sm text-slate-400 font-medium">Clouds</p>
-            <p id="heroCloud" class="text-xl sm:text-2xl font-bold text-slate-100">--%</p>
+          <div class="dw-subcard rounded-2xl sm:rounded-3xl bg-slate-900/50 border border-white/10 px-2 py-3.5 sm:p-6 text-center flex flex-col items-center justify-center gap-1.5 min-w-0">
+            <div class="text-2xl sm:text-4xl leading-none" aria-hidden="true">☁️</div>
+            <p class="text-[11px] sm:text-sm text-slate-400 font-medium">Clouds</p>
+            <p id="heroCloud" class="text-sm sm:text-2xl font-bold text-slate-100 whitespace-nowrap">--%</p>
           </div>
-          <div class="dw-subcard rounded-3xl bg-slate-900/50 border border-white/10 p-5 sm:p-6 text-center space-y-2">
-            <div class="text-3xl sm:text-4xl" aria-hidden="true">💨</div>
-            <p class="text-xs sm:text-sm text-slate-400 font-medium">Wind</p>
-            <p id="heroWind" class="text-xl sm:text-2xl font-bold text-teal-300">-- km/h</p>
+          <div class="dw-subcard rounded-2xl sm:rounded-3xl bg-slate-900/50 border border-white/10 px-2 py-3.5 sm:p-6 text-center flex flex-col items-center justify-center gap-1.5 min-w-0">
+            <div class="text-2xl sm:text-4xl leading-none" aria-hidden="true">💨</div>
+            <p class="text-[11px] sm:text-sm text-slate-400 font-medium">Wind</p>
+            <p id="heroWind" class="text-sm sm:text-2xl font-bold text-teal-300 whitespace-nowrap">-- km/h</p>
           </div>
         </div>
 
         <!-- Funny Sri Lankan Weather Vibe Box -->
-        <div class="dw-subcard rounded-3xl bg-sky-500/10 border border-sky-400/20 px-5 py-4 flex items-center justify-between gap-4">
+        <div class="dw-subcard rounded-2xl sm:rounded-3xl bg-sky-500/10 border border-sky-400/20 px-4 py-3.5 flex items-center justify-between gap-3">
           <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
             <span class="font-bold text-amber-300">🇱🇰 Lanka Vibe:</span>
             <span id="lankaQuipText">Checking if you should take the clothes off the line, machan...</span>
@@ -426,7 +426,7 @@
       </section>
 
       <!-- PANEL 2: NEXT 12 HOURS -->
-      <section data-panel="hourly" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
+      <section data-panel="hourly" class="tab-panel hidden dw-card overflow-hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
@@ -444,7 +444,7 @@
       </section>
 
       <!-- PANEL 3: TEMPERATURE & RAIN TREND CHART -->
-      <section data-panel="trend" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
+      <section data-panel="trend" class="tab-panel hidden dw-card overflow-hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
@@ -481,7 +481,7 @@
       </section>
 
       <!-- PANEL 4: 20-DAY DAILY FORECAST -->
-      <section data-panel="daily" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
+      <section data-panel="daily" class="tab-panel hidden dw-card overflow-hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
@@ -512,7 +512,7 @@
       </section>
 
       <!-- PANEL 5: AI MODELS & BLEND CONTROLS -->
-      <section data-panel="models" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-7">
+      <section data-panel="models" class="tab-panel hidden dw-card overflow-hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-7">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
             <span class="text-2xl" aria-hidden="true">⚙️</span>
@@ -602,7 +602,7 @@
       </section>
 
       <!-- PANEL 6: SATELLITE VIEW OF SRI LANKA -->
-      <section data-panel="satellite" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5">
+      <section data-panel="satellite" class="tab-panel hidden dw-card overflow-hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
@@ -1770,31 +1770,32 @@
           : 'bg-teal-500/15 text-teal-200 border-teal-400/25';
 
         return `
-          <div class="py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4 min-w-[175px]">
-              <span class="text-4xl w-11 text-center select-none" aria-hidden="true">${d.emoji}</span>
-              <div>
-                <p class="text-base font-bold text-white">Day ${d.dayNum} • ${d.label}</p>
-                <p class="text-xs sm:text-sm text-slate-400">${d.condition}</p>
+          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 min-w-0">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-3xl sm:text-4xl w-9 sm:w-11 text-center select-none shrink-0" aria-hidden="true">${d.emoji}</span>
+                <div class="min-w-0">
+                  <p class="text-sm sm:text-base font-bold text-white truncate">Day ${d.dayNum} • ${d.label}</p>
+                  <p class="text-xs sm:text-sm text-slate-400">${d.condition}</p>
+                </div>
               </div>
+              <span class="text-[10px] sm:text-[11px] font-medium px-2.5 py-0.5 rounded-full border shrink-0 ${badgeClass}">
+                ${d.source}
+              </span>
             </div>
 
-            <span class="text-[11px] font-medium px-3 py-1 rounded-full border ${badgeClass}">
-              ${d.source}
-            </span>
-
-            <div class="flex items-center gap-5 text-sm sm:text-base ml-auto">
-              <div class="text-right min-w-[70px]">
-                <span class="text-sky-300 font-bold">${d.rain} mm</span>
-                <p class="text-xs text-slate-400">Rain</p>
+            <div class="flex items-center justify-between sm:justify-end gap-4 text-xs sm:text-base pl-12 sm:pl-0">
+              <div class="text-left sm:text-right">
+                <span class="text-sky-300 font-bold whitespace-nowrap">${d.rain} mm</span>
+                <p class="text-[11px] text-slate-400">Rain</p>
               </div>
-              <div class="text-right min-w-[66px]">
-                <span class="text-teal-300 font-bold">${d.maxWind} km/h</span>
-                <p class="text-xs text-slate-400">Wind</p>
+              <div class="text-left sm:text-right">
+                <span class="text-teal-300 font-bold whitespace-nowrap">${d.maxWind} km/h</span>
+                <p class="text-[11px] text-slate-400">Wind</p>
               </div>
-              <div class="text-right min-w-[92px]">
-                <span class="font-extrabold text-white text-base sm:text-lg">${d.maxT}°</span>
-                <span class="text-slate-400"> / ${d.minT}°</span>
+              <div class="text-right">
+                <span class="font-extrabold text-white text-sm sm:text-lg whitespace-nowrap">${d.maxT}°</span>
+                <span class="text-slate-400 whitespace-nowrap"> / ${d.minT}°</span>
               </div>
             </div>
           </div>
