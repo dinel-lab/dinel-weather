@@ -21,7 +21,7 @@
       background: #0f172a;
     }
 
-    /* True-Black AMOLED Night Mode (Pro Exclusive) */
+    /* True-Black AMOLED Night Mode */
     body.amoled {
       background: #000000 !important;
       background-image: none !important;
@@ -47,7 +47,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-sky-950 via-slate-900 to-teal-950 text-slate-100 antialiased pb-24">
+<body class="min-h-screen bg-gradient-to-br from-sky-950 via-slate-900 to-teal-950 text-slate-100 antialiased">
   <main class="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
     <!-- Brand & Header -->
     <header class="flex flex-wrap items-center justify-between gap-4">
@@ -55,17 +55,9 @@
         <div class="inline-flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-300 bg-teal-500/10 border border-teal-400/20 px-3 py-1 rounded-full">
             <span>🌤️ Dinel Weather</span>
+            <span class="text-slate-400">•</span>
+            <span>WeatherNext 3 + ECMWF</span>
           </span>
-          <span id="tierBadge" class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-700/70 text-slate-200 border border-white/15">
-            Basic
-          </span>
-          <button
-            id="tierActionBtn"
-            type="button"
-            class="text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer"
-          >
-            Upgrade to Pro
-          </button>
         </div>
         <h1 id="cityTitle" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
           Colombo, Sri Lanka
@@ -76,7 +68,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Optional View Switcher (Available in Basic & Pro) -->
+        <!-- View Switcher -->
         <div class="inline-flex rounded-xl bg-white/10 p-1 border border-white/10" role="tablist" aria-label="App Views">
           <button
             id="tabForecast"
@@ -98,16 +90,15 @@
           </button>
         </div>
 
-        <!-- AMOLED Night Mode Toggle (Pro Feature) -->
+        <!-- AMOLED Night Mode Toggle -->
         <button
           id="amoledToggleBtn"
           type="button"
-          title="True-Black AMOLED Night Mode (Pro)"
+          title="Toggle True-Black AMOLED Night Mode"
           class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold text-slate-100 border border-white/15 transition cursor-pointer"
         >
           <span id="amoledIcon" aria-hidden="true">🌙</span>
           <span id="amoledLabel">AMOLED</span>
-          <span id="amoledLockTag" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">PRO</span>
         </button>
 
         <button
@@ -169,7 +160,7 @@
           <div class="flex items-center gap-4">
             <div id="heroEmoji" class="text-5xl sm:text-6xl select-none" aria-hidden="true">🌤️</div>
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Combined Daily Forecast</p>
+              <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Combined Forecast (Now)</p>
               <div class="flex items-baseline gap-2 mt-1">
                 <span id="heroTemp" class="text-5xl sm:text-6xl font-bold tracking-tight text-white">--°</span>
                 <span class="text-lg text-slate-300">C</span>
@@ -211,147 +202,121 @@
           </button>
         </div>
 
-        <!-- PRO-ONLY CONTROLS INSIDE HERO CARD -->
-        <div id="proHeroExtras" class="hidden">
-          <!-- Model Agreement Indicator (Next 24 Hours) -->
-          <div class="dw-subcard mt-4 rounded-2xl bg-slate-950/50 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span id="agreementBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200">
-                Checking Agreement...
-              </span>
-              <span id="agreementDetail" class="text-xs text-slate-300">
-                Comparing WeatherNext 3 vs. ECMWF over the next 24 hours
-              </span>
-            </div>
-          </div>
-
-          <!-- Model Weight Slider -->
-          <div class="mt-5 pt-5 border-t border-white/10 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2">
-                <span class="font-semibold text-sky-300">WeatherNext 3: <span id="wnWeightLabel">50%</span></span>
-                <span class="text-slate-500">|</span>
-                <span class="font-semibold text-teal-300">ECMWF IFS: <span id="ecWeightLabel">50%</span></span>
-              </div>
-              <button
-                id="resetWeightBtn"
-                type="button"
-                class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer"
-              >
-                Reset 50/50
-              </button>
-            </div>
-            <input
-              id="wnWeightSlider"
-              type="range"
-              min="0"
-              max="100"
-              step="5"
-              value="50"
-              aria-label="Adjust blend weight between WeatherNext 3 and ECMWF IFS"
-              class="w-full accent-sky-400 cursor-pointer"
-            />
-            <div class="flex justify-between text-[11px] text-slate-400">
-              <span>100% ECMWF</span>
-              <span>Balanced (50/50)</span>
-              <span>100% WeatherNext 3</span>
-            </div>
-          </div>
-
-          <!-- Toggle for Model Breakdown -->
-          <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <p id="blendSummaryText" class="text-xs text-slate-300">
-              Blended <span class="font-semibold text-white">50% WeatherNext 3</span> &amp; <span class="font-semibold text-white">50% ECMWF IFS</span>.
-            </p>
-            <button
-              id="toggleModelsBtn"
-              type="button"
-              class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 transition cursor-pointer"
-            >
-              Show Model Breakdown
-            </button>
-          </div>
-
-          <!-- Side-by-Side Model Comparison -->
-          <div id="modelBreakdown" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="dw-subcard rounded-2xl bg-slate-950/60 border border-sky-400/20 p-4">
-              <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Google WeatherNext 3</p>
-              <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <div><span class="text-slate-400">Temp:</span> <span id="wnTemp" class="font-semibold">--</span></div>
-                <div><span class="text-slate-400">Rain:</span> <span id="wnRain" class="font-semibold">--</span></div>
-                <div><span class="text-slate-400">Clouds:</span> <span id="wnCloud" class="font-semibold">--</span></div>
-                <div><span class="text-slate-400">Wind:</span> <span id="wnWind" class="font-semibold">--</span></div>
-              </div>
-            </div>
-            <div class="dw-subcard rounded-2xl bg-slate-950/60 border border-teal-400/20 p-4">
-              <p class="text-xs font-semibold uppercase tracking-wider text-teal-300">ECMWF IFS</p>
-              <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
-                <div><span class="text-slate-400">Temp:</span> <span id="ecTemp" class="font-semibold">--</span></div>
-                <div><span class="text-slate-400">Rain:</span> <span id="ecRain" class="font-semibold">--</span></div>
-                <div><span class="text-slate-400">Clouds:</span> <span id="ecCloud" class="font-semibold">--</span></div>
-                <div><span class="text-slate-400">Wind:</span> <span id="ecWind" class="font-semibold">--</span></div>
-              </div>
-            </div>
+        <!-- Model Agreement Indicator (Next 24 Hours) -->
+        <div class="dw-subcard mt-4 rounded-2xl bg-slate-950/50 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="agreementBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200">
+              Checking Agreement...
+            </span>
+            <span id="agreementDetail" class="text-xs text-slate-300">
+              Comparing WeatherNext 3 vs. ECMWF over the next 24 hours
+            </span>
           </div>
         </div>
 
-        <!-- BASIC TEASER STRIP INSIDE HERO CARD -->
-        <div id="basicHeroTeaser" class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <p class="text-xs text-slate-300">
-            <span class="font-semibold text-white">Basic Mode:</span> Daily weather &amp; Sri Lanka satellite view included.
+        <!-- Model Weight Slider -->
+        <div class="mt-5 pt-5 border-t border-white/10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-sky-300">WeatherNext 3: <span id="wnWeightLabel">50%</span></span>
+              <span class="text-slate-500">|</span>
+              <span class="font-semibold text-teal-300">ECMWF IFS: <span id="ecWeightLabel">50%</span></span>
+            </div>
+            <button
+              id="resetWeightBtn"
+              type="button"
+              class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer"
+            >
+              Reset 50/50
+            </button>
+          </div>
+          <input
+            id="wnWeightSlider"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value="50"
+            aria-label="Adjust blend weight between WeatherNext 3 and ECMWF IFS"
+            class="w-full accent-sky-400 cursor-pointer"
+          />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>100% ECMWF</span>
+            <span>Balanced (50/50)</span>
+            <span>100% WeatherNext 3</span>
+          </div>
+        </div>
+
+        <!-- Toggle for Model Breakdown -->
+        <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <p id="blendSummaryText" class="text-xs text-slate-300">
+            Blended <span class="font-semibold text-white">50% WeatherNext 3</span> &amp; <span class="font-semibold text-white">50% ECMWF IFS</span>.
           </p>
           <button
-            id="unlockProInlineBtn"
+            id="toggleModelsBtn"
             type="button"
-            class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/30 transition cursor-pointer"
+            class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 transition cursor-pointer"
           >
-            ✨ Compare Basic vs. Pro
+            Show Model Breakdown
           </button>
+        </div>
+
+        <!-- Side-by-Side Model Comparison -->
+        <div id="modelBreakdown" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="dw-subcard rounded-2xl bg-slate-950/60 border border-sky-400/20 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Google WeatherNext 3</p>
+            <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
+              <div><span class="text-slate-400">Temp:</span> <span id="wnTemp" class="font-semibold">--</span></div>
+              <div><span class="text-slate-400">Rain:</span> <span id="wnRain" class="font-semibold">--</span></div>
+              <div><span class="text-slate-400">Clouds:</span> <span id="wnCloud" class="font-semibold">--</span></div>
+              <div><span class="text-slate-400">Wind:</span> <span id="wnWind" class="font-semibold">--</span></div>
+            </div>
+          </div>
+          <div class="dw-subcard rounded-2xl bg-slate-950/60 border border-teal-400/20 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-teal-300">ECMWF IFS</p>
+            <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
+              <div><span class="text-slate-400">Temp:</span> <span id="ecTemp" class="font-semibold">--</span></div>
+              <div><span class="text-slate-400">Rain:</span> <span id="ecRain" class="font-semibold">--</span></div>
+              <div><span class="text-slate-400">Clouds:</span> <span id="ecCloud" class="font-semibold">--</span></div>
+              <div><span class="text-slate-400">Wind:</span> <span id="ecWind" class="font-semibold">--</span></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- PRO-ONLY SECTIONS: NEXT 12 HOURS + 20-DAY TREND CHART -->
-      <div id="proSections" class="hidden space-y-6">
-        <!-- Next 12 Hours Blended Forecast -->
-        <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-4">
+      <!-- Next 12 Hours Blended Forecast -->
+      <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4">
+          Next 12 Hours (Blended)
+        </h2>
+        <div id="hourlyGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+          <div class="col-span-full text-center text-sm text-slate-400 py-6">Loading hourly forecast...</div>
+        </div>
+      </section>
+
+      <!-- 20-Day Temperature & Rain Trend Chart -->
+      <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
             <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">
-              Next 12 Hours (Blended)
+              Temperature &amp; Rain Trend
             </h2>
-            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Pro</span>
+            <p id="chartSubtitle" class="text-xs text-slate-400 mt-0.5">
+              Daily High / Low (°C) and Total Rainfall (mm) for the selected range
+            </p>
           </div>
-          <div id="hourlyGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-            <div class="col-span-full text-center text-sm text-slate-400 py-6">Loading hourly forecast...</div>
+          <div class="flex items-center gap-3 text-[11px] text-slate-300">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>High °C</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>Low °C</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/70"></span>Rain mm</span>
           </div>
-        </section>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="trendChart" aria-label="20-day temperature and rainfall chart"></canvas>
+        </div>
+      </section>
 
-        <!-- 20-Day Temperature & Rain Trend Chart -->
-        <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">
-                  Temperature &amp; Rain Trend
-                </h2>
-                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">Pro</span>
-              </div>
-              <p id="chartSubtitle" class="text-xs text-slate-400 mt-0.5">
-                Daily High / Low (°C) and Total Rainfall (mm) for the selected range
-              </p>
-            </div>
-            <div class="flex items-center gap-3 text-[11px] text-slate-300">
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>High °C</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>Low °C</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/70"></span>Rain mm</span>
-            </div>
-          </div>
-          <div class="relative h-72 w-full">
-            <canvas id="trendChart" aria-label="20-day temperature and rainfall chart"></canvas>
-          </div>
-        </section>
-      </div>
-
-      <!-- 20-Day Extended Daily Forecast (Available in Basic & Pro) -->
+      <!-- 20-Day Extended Daily Forecast -->
       <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -379,84 +344,9 @@
           <div class="text-center text-sm text-slate-400 py-6">Loading 20-day forecast...</div>
         </div>
       </section>
-
-      <!-- CLEAR BASIC VS PRO COMPARISON CARD -->
-      <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">
-              Basic vs. Pro — What You Get
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Pro is LKR 1,000/year (cheaper than 2 plates of cheese kottu!) or LKR 200/month.
-            </p>
-          </div>
-          <button
-            id="compareUpgradeBtn"
-            type="button"
-            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition cursor-pointer"
-          >
-            Upgrade to Pro
-          </button>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-white/15 text-slate-300">
-                <th class="py-2.5 pr-3 font-semibold">Feature</th>
-                <th class="py-2.5 px-3 text-center font-semibold">Basic (Free)</th>
-                <th class="py-2.5 pl-3 text-center font-semibold text-amber-300">✨ Pro</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-white/10 text-slate-200">
-              <tr>
-                <td class="py-2.5 pr-3">Daily Blended Forecast (up to 20 Days)</td>
-                <td class="py-2.5 px-3 text-center text-emerald-400 font-bold">✓</td>
-                <td class="py-2.5 pl-3 text-center text-emerald-400 font-bold">✓</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3">Sri Lanka Satellite View (Live IR + NASA MODIS)</td>
-                <td class="py-2.5 px-3 text-center text-emerald-400 font-bold">✓</td>
-                <td class="py-2.5 pl-3 text-center text-emerald-400 font-bold">✓</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3">Any Sri Lankan Town Search + Daily Lanka Vibes</td>
-                <td class="py-2.5 px-3 text-center text-emerald-400 font-bold">✓</td>
-                <td class="py-2.5 pl-3 text-center text-emerald-400 font-bold">✓</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3">True-Black AMOLED Night Mode</td>
-                <td class="py-2.5 px-3 text-center text-slate-500 font-bold">—</td>
-                <td class="py-2.5 pl-3 text-center text-amber-300 font-bold">✓</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3">Next 12 Hours Blended Forecast</td>
-                <td class="py-2.5 px-3 text-center text-slate-500 font-bold">—</td>
-                <td class="py-2.5 pl-3 text-center text-amber-300 font-bold">✓</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3">20-Day Temperature &amp; Rain Trend Chart</td>
-                <td class="py-2.5 px-3 text-center text-slate-500 font-bold">—</td>
-                <td class="py-2.5 pl-3 text-center text-amber-300 font-bold">✓</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3">Model Weight Slider, Agreement Score &amp; Breakdown</td>
-                <td class="py-2.5 px-3 text-center text-slate-500 font-bold">—</td>
-                <td class="py-2.5 pl-3 text-center text-amber-300 font-bold">✓</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 pr-3">No Daily Upgrade Popups or Footer Banner</td>
-                <td class="py-2.5 px-3 text-center text-slate-500 font-bold">—</td>
-                <td class="py-2.5 pl-3 text-center text-amber-300 font-bold">✓</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
 
-    <!-- VIEW 2: OPTIONAL SATELLITE VIEW OF SRI LANKA (Available in Basic & Pro) -->
+    <!-- VIEW 2: OPTIONAL SATELLITE VIEW OF SRI LANKA -->
     <section id="satelliteView" class="dw-card hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -490,136 +380,6 @@
       </div>
     </section>
   </main>
-
-  <!-- SMALL FOOTER UPGRADE BANNER (Visible in Basic Mode) -->
-  <footer id="proFooterBanner" class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-amber-400/25 px-4 py-2.5">
-    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-      <div class="flex items-center gap-2 text-slate-200">
-        <span class="text-amber-300 font-bold">✨ Dinel Weather Pro</span>
-        <span class="hidden sm:inline text-slate-400">•</span>
-        <span class="text-slate-300">Hourly, Charts, Slider &amp; AMOLED Night Mode — <strong class="text-white">LKR 200/mo</strong> or <strong class="text-amber-300">LKR 1,000/yr</strong> (less than 2 cheese kottus!)</span>
-      </div>
-      <button
-        id="footerUpgradeBtn"
-        type="button"
-        class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition cursor-pointer shrink-0"
-      >
-        Upgrade to Pro
-      </button>
-    </div>
-  </footer>
-
-  <!-- DAILY PRO UPGRADE MODAL -->
-  <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="upgradeModalTitle">
-    <div class="w-full max-w-lg rounded-3xl bg-slate-950 border border-white/15 p-6 shadow-2xl space-y-5 relative my-auto">
-      <button
-        id="closeModalBtn"
-        type="button"
-        aria-label="Close upgrade popup"
-        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center cursor-pointer"
-      >
-        ✕
-      </button>
-
-      <div>
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
-          ✨ Daily Pro Offer • Machan Special
-        </span>
-        <h2 id="upgradeModalTitle" class="mt-2.5 text-xl font-bold text-white">
-          Upgrade to Dinel Weather Pro
-        </h2>
-        <p class="text-xs text-slate-400 mt-1">
-          Don't let a surprise 4 PM Colombo shower catch your laundry outside.
-        </p>
-      </div>
-
-      <!-- Compact Basic vs. Pro Comparison inside Modal -->
-      <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr class="border-b border-white/10 text-slate-400">
-              <th class="pb-2 font-semibold">Feature</th>
-              <th class="pb-2 text-center font-semibold">Basic</th>
-              <th class="pb-2 text-center font-semibold text-amber-300">Pro</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/10 text-slate-200">
-            <tr>
-              <td class="py-1.5">20-Day Daily Forecast &amp; Satellite View</td>
-              <td class="py-1.5 text-center text-emerald-400 font-bold">✓</td>
-              <td class="py-1.5 text-center text-emerald-400 font-bold">✓</td>
-            </tr>
-            <tr>
-              <td class="py-1.5">True-Black AMOLED Night Mode</td>
-              <td class="py-1.5 text-center text-slate-500">—</td>
-              <td class="py-1.5 text-center text-amber-300 font-bold">✓</td>
-            </tr>
-            <tr>
-              <td class="py-1.5">Next 12 Hours Blended Forecast</td>
-              <td class="py-1.5 text-center text-slate-500">—</td>
-              <td class="py-1.5 text-center text-amber-300 font-bold">✓</td>
-            </tr>
-            <tr>
-              <td class="py-1.5">20-Day Temp &amp; Rain Chart</td>
-              <td class="py-1.5 text-center text-slate-500">—</td>
-              <td class="py-1.5 text-center text-amber-300 font-bold">✓</td>
-            </tr>
-            <tr>
-              <td class="py-1.5">Model Slider, Agreement &amp; Raw Breakdown</td>
-              <td class="py-1.5 text-center text-slate-500">—</td>
-              <td class="py-1.5 text-center text-amber-300 font-bold">✓</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Subscription Plan Picker -->
-      <div class="grid grid-cols-2 gap-3">
-        <button
-          id="planYearlyBtn"
-          type="button"
-          class="relative text-left p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 cursor-pointer transition"
-        >
-          <span class="absolute -top-2.5 right-2.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-            Save 58%
-          </span>
-          <p class="text-xs font-semibold text-amber-300">Yearly Plan</p>
-          <p class="mt-1 text-lg font-bold text-white">LKR 1,000</p>
-          <p class="text-[11px] text-slate-300">Cheaper than 2 cheese kottus!</p>
-        </button>
-
-        <button
-          id="planMonthlyBtn"
-          type="button"
-          class="text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer transition"
-        >
-          <p class="text-xs font-semibold text-slate-300">Monthly Plan</p>
-          <p class="mt-1 text-lg font-bold text-white">LKR 200</p>
-          <p class="text-[11px] text-slate-400">Less than 1 thambili + wade</p>
-        </button>
-      </div>
-
-      <div class="space-y-2.5">
-        <button
-          id="confirmUpgradeBtn"
-          type="button"
-          class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-sm transition cursor-pointer"
-        >
-          Activate Pro — LKR 1,000 / year
-        </button>
-        <button
-          id="continueBasicBtn"
-          type="button"
-          class="w-full py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer"
-        >
-          Aiyo, maybe later — Continue with Basic
-        </button>
-        <p class="text-[10px] text-center text-slate-500">
-          Demo preview mode: unlocks Pro features immediately in your browser with no real charge.
-        </p>
-      </div>
-    </div>
-  </div>
 
   <script>
     // 1. Verified Sri Lankan Cities & Coordinates
@@ -698,27 +458,9 @@
     const lankaQuipText = document.getElementById('lankaQuipText');
     const nextQuipBtn = document.getElementById('nextQuipBtn');
 
-    const tierBadge = document.getElementById('tierBadge');
-    const tierActionBtn = document.getElementById('tierActionBtn');
     const amoledToggleBtn = document.getElementById('amoledToggleBtn');
     const amoledIcon = document.getElementById('amoledIcon');
     const amoledLabel = document.getElementById('amoledLabel');
-    const amoledLockTag = document.getElementById('amoledLockTag');
-
-    const proHeroExtras = document.getElementById('proHeroExtras');
-    const basicHeroTeaser = document.getElementById('basicHeroTeaser');
-    const unlockProInlineBtn = document.getElementById('unlockProInlineBtn');
-    const compareUpgradeBtn = document.getElementById('compareUpgradeBtn');
-    const proSections = document.getElementById('proSections');
-    const proFooterBanner = document.getElementById('proFooterBanner');
-    const footerUpgradeBtn = document.getElementById('footerUpgradeBtn');
-
-    const upgradeModal = document.getElementById('upgradeModal');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const continueBasicBtn = document.getElementById('continueBasicBtn');
-    const planYearlyBtn = document.getElementById('planYearlyBtn');
-    const planMonthlyBtn = document.getElementById('planMonthlyBtn');
-    const confirmUpgradeBtn = document.getElementById('confirmUpgradeBtn');
 
     const agreementBadge = document.getElementById('agreementBadge');
     const agreementDetail = document.getElementById('agreementDetail');
@@ -748,9 +490,7 @@
     // Load saved preferences safely
     let selectedCity = CITIES[0];
     let wnWeightPct = 50;
-    let isPro = false;
     let isAmoled = false;
-    let selectedPlan = 'yearly';
     let currentQuipCategory = 'nice';
     let quipIndex = 0;
 
@@ -775,8 +515,7 @@
         }
       }
 
-      isPro = localStorage.getItem('dinel_is_pro') === 'true';
-      isAmoled = isPro && localStorage.getItem('dinel_amoled') === 'true';
+      isAmoled = localStorage.getItem('dinel_amoled') === 'true';
     } catch (_) {}
 
     wnWeightSlider.value = String(wnWeightPct);
@@ -884,117 +623,23 @@
       lankaQuipText.textContent = list[quipIndex % list.length];
     }
 
-    // 5. Colombo date helper (for daily popup tracking)
-    function getColomboDateIso() {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Colombo',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(new Date());
-      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-      return `${map.year}-${map.month}-${map.day}`;
-    }
-
-    // 6. Basic vs. Pro Tier & AMOLED Theme Management
+    // 5. AMOLED Theme Management
     function applyAmoledTheme() {
-      const active = isPro && isAmoled;
-      document.body.classList.toggle('amoled', active);
-      amoledIcon.textContent = active ? '☀️' : '🌙';
-      amoledLabel.textContent = active ? 'AMOLED On' : 'AMOLED';
-      amoledLockTag.classList.toggle('hidden', isPro);
-      if (active) {
+      document.body.classList.toggle('amoled', isAmoled);
+      amoledIcon.textContent = isAmoled ? '☀️' : '🌙';
+      amoledLabel.textContent = isAmoled ? 'AMOLED On' : 'AMOLED';
+      if (isAmoled) {
         amoledToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-teal-400/20 text-xs sm:text-sm font-semibold text-teal-200 border border-teal-400/40 transition cursor-pointer';
       } else {
         amoledToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold text-slate-100 border border-white/15 transition cursor-pointer';
       }
     }
 
-    function applyTierUI() {
-      if (isPro) {
-        tierBadge.textContent = '✨ PRO';
-        tierBadge.className = 'inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40';
-        tierActionBtn.textContent = 'Switch to Basic';
-        tierActionBtn.className = 'text-xs font-medium text-slate-400 hover:text-slate-200 underline underline-offset-2 cursor-pointer';
-
-        compareUpgradeBtn.textContent = '✓ Pro Active';
-        compareUpgradeBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold text-xs cursor-default';
-        compareUpgradeBtn.disabled = true;
-
-        proHeroExtras.classList.remove('hidden');
-        basicHeroTeaser.classList.add('hidden');
-        proSections.classList.remove('hidden');
-        proFooterBanner.classList.add('hidden');
-        document.body.classList.remove('pb-24');
-      } else {
-        tierBadge.textContent = 'Basic';
-        tierBadge.className = 'inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-700/70 text-slate-200 border border-white/15';
-        tierActionBtn.textContent = 'Upgrade to Pro';
-        tierActionBtn.className = 'text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer';
-
-        compareUpgradeBtn.textContent = 'Upgrade to Pro';
-        compareUpgradeBtn.className = 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs transition cursor-pointer';
-        compareUpgradeBtn.disabled = false;
-
-        wnWeightPct = 50;
-        wnWeightSlider.value = '50';
-        isAmoled = false;
-
-        proHeroExtras.classList.add('hidden');
-        basicHeroTeaser.classList.remove('hidden');
-        proSections.classList.add('hidden');
-        proFooterBanner.classList.remove('hidden');
-        document.body.classList.add('pb-24');
-      }
-
-      applyAmoledTheme();
-      updateWeightLabels();
-      if (cachedWnH && cachedEcH) {
-        renderForecastFromCache();
-      }
-    }
-
-    function openUpgradeModal() {
-      upgradeModal.classList.remove('hidden');
-    }
-
-    function closeUpgradeModal() {
-      upgradeModal.classList.add('hidden');
-      try {
-        localStorage.setItem('dinel_last_promo_date', getColomboDateIso());
-      } catch (_) {}
-    }
-
-    function selectPlan(plan) {
-      selectedPlan = plan;
-      if (plan === 'yearly') {
-        planYearlyBtn.className = 'relative text-left p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 cursor-pointer transition';
-        planMonthlyBtn.className = 'text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer transition';
-        confirmUpgradeBtn.textContent = 'Activate Pro — LKR 1,000 / year';
-      } else {
-        planMonthlyBtn.className = 'text-left p-3.5 rounded-2xl border-2 border-amber-400 bg-amber-400/10 cursor-pointer transition';
-        planYearlyBtn.className = 'relative text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer transition';
-        confirmUpgradeBtn.textContent = 'Activate Pro — LKR 200 / month';
-      }
-    }
-
-    function checkDailyUpgradePopup() {
-      if (isPro) return;
-      const today = getColomboDateIso();
-      let lastShown = null;
-      try {
-        lastShown = localStorage.getItem('dinel_last_promo_date');
-      } catch (_) {}
-      if (lastShown !== today) {
-        openUpgradeModal();
-      }
-    }
-
-    // 7. Weighted blend helper
+    // 6. Weighted blend helper
     function blendValues(wnVal, ecVal, decimals = 1) {
       const validWn = typeof wnVal === 'number' && !Number.isNaN(wnVal);
       const validEc = typeof ecVal === 'number' && !Number.isNaN(ecVal);
-      const w = (isPro ? wnWeightPct : 50) / 100;
+      const w = wnWeightPct / 100;
       if (validWn && validEc) {
         return Number((wnVal * w + ecVal * (1 - w)).toFixed(decimals));
       }
@@ -1012,7 +657,7 @@
         `<span class="font-semibold text-white">${ecPct}% ECMWF IFS</span>.`;
     }
 
-    // 8. Render Sri Lankan City Switcher pills
+    // 7. Render Sri Lankan City Switcher pills
     function renderCityButtons() {
       cityButtons.innerHTML = CITIES.map(city => {
         const isActive = city.id === selectedCity.id;
@@ -1037,7 +682,7 @@
       loadForecast();
     }
 
-    // 9. Condition icon + label helper
+    // 8. Condition icon + label helper
     function describeWeather(rainMm, cloudPct, isDaily = false) {
       const heavyThreshold = isDaily ? 15.0 : 2.0;
       const lightThreshold = isDaily ? 1.5 : 0.3;
@@ -1048,7 +693,7 @@
       return { emoji: '☀️', label: 'Mostly Clear' };
     }
 
-    // 10. Current hour prefix in Asia/Colombo
+    // 9. Current hour prefix in Asia/Colombo
     function getCurrentColomboHourPrefix() {
       const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Colombo',
@@ -1076,7 +721,7 @@
       }).format(dt);
     }
 
-    // 11. Compute 24-hour Model Agreement (Pro) with Lankan flair
+    // 10. Compute 24-hour Model Agreement
     function updateModelAgreement(wnH, ecH, ecByTime, startIdx) {
       let tempDiffSum = 0;
       let rainDiffSum = 0;
@@ -1129,12 +774,11 @@
       }
     }
 
-    // 12. Build 20-day daily summaries
+    // 11. Build 20-day daily summaries
     function buildDailySummaries(wnH, ecH, extH) {
       const ecByTime = new Map();
       ecH.time.forEach((t, idx) => ecByTime.set(t, idx));
       const dayBuckets = new Map();
-      const activeWn = isPro ? wnWeightPct : 50;
 
       for (let i = 0; i < wnH.time.length; i++) {
         const tStr = wnH.time[i];
@@ -1149,7 +793,7 @@
         if (!dayBuckets.has(dateKey)) {
           dayBuckets.set(dateKey, {
             date: dateKey,
-            source: isPro ? `WN3 ${activeWn}% / EC ${100 - activeWn}%` : 'WN3 + ECMWF',
+            source: `WN3 ${wnWeightPct}% / EC ${100 - wnWeightPct}%`,
             isExtended: false,
             temps: [],
             rainSum: 0,
@@ -1234,9 +878,9 @@
       return allDailyDays;
     }
 
-    // 13. Render 20-Day Temperature & Rain Chart (Pro)
+    // 12. Render 20-Day Temperature & Rain Chart
     function renderTrendChart(days) {
-      if (!isPro || typeof Chart === 'undefined' || !days.length) return;
+      if (typeof Chart === 'undefined' || !days.length) return;
       const canvas = document.getElementById('trendChart');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -1335,9 +979,7 @@
     function renderDailyList() {
       if (!allDailyDays.length) return;
       const filtered = getFilteredDays();
-      if (isPro) {
-        renderTrendChart(filtered);
-      }
+      renderTrendChart(filtered);
 
       if (!filtered.length) {
         dailyList.innerHTML = '<div class="text-center text-sm text-slate-400 py-6">No days in this range.</div>';
@@ -1382,7 +1024,7 @@
       }).join('');
     }
 
-    // 14. Re-render all forecast UI from cached model arrays
+    // 13. Re-render all forecast UI from cached model arrays
     function renderForecastFromCache() {
       if (!cachedWnH || !cachedEcH) return;
       const wnH = cachedWnH;
@@ -1395,9 +1037,7 @@
       let startIdx = wnH.time.findIndex(t => t.startsWith(nowPrefix));
       if (startIdx === -1) startIdx = 0;
 
-      if (isPro) {
-        updateModelAgreement(wnH, ecH, ecByTime, startIdx);
-      }
+      updateModelAgreement(wnH, ecH, ecByTime, startIdx);
 
       const ecIdxNow = ecByTime.get(wnH.time[startIdx]) ?? startIdx;
       const wnNow = {
@@ -1431,42 +1071,40 @@
       document.getElementById('heroCloud').textContent = blendedNow.cloud !== null ? `${blendedNow.cloud}%` : '--%';
       document.getElementById('heroWind').textContent = blendedNow.wind !== null ? `${blendedNow.wind} km/h` : '-- km/h';
 
-      if (isPro) {
-        document.getElementById('wnTemp').textContent = wnNow.temp != null ? `${wnNow.temp.toFixed(1)}°C` : '--';
-        document.getElementById('wnRain').textContent = wnNow.rain != null ? `${wnNow.rain.toFixed(1)} mm` : '--';
-        document.getElementById('wnCloud').textContent = wnNow.cloud != null ? `${Math.round(wnNow.cloud)}%` : '--';
-        document.getElementById('wnWind').textContent = wnNow.wind != null ? `${wnNow.wind.toFixed(1)} km/h` : '--';
+      document.getElementById('wnTemp').textContent = wnNow.temp != null ? `${wnNow.temp.toFixed(1)}°C` : '--';
+      document.getElementById('wnRain').textContent = wnNow.rain != null ? `${wnNow.rain.toFixed(1)} mm` : '--';
+      document.getElementById('wnCloud').textContent = wnNow.cloud != null ? `${Math.round(wnNow.cloud)}%` : '--';
+      document.getElementById('wnWind').textContent = wnNow.wind != null ? `${wnNow.wind.toFixed(1)} km/h` : '--';
 
-        document.getElementById('ecTemp').textContent = ecNow.temp != null ? `${ecNow.temp.toFixed(1)}°C` : '--';
-        document.getElementById('ecRain').textContent = ecNow.rain != null ? `${ecNow.rain.toFixed(1)} mm` : '--';
-        document.getElementById('ecCloud').textContent = ecNow.cloud != null ? `${Math.round(ecNow.cloud)}%` : '--';
-        document.getElementById('ecWind').textContent = ecNow.wind != null ? `${ecNow.wind.toFixed(1)} km/h` : '--';
+      document.getElementById('ecTemp').textContent = ecNow.temp != null ? `${ecNow.temp.toFixed(1)}°C` : '--';
+      document.getElementById('ecRain').textContent = ecNow.rain != null ? `${ecNow.rain.toFixed(1)} mm` : '--';
+      document.getElementById('ecCloud').textContent = ecNow.cloud != null ? `${Math.round(ecNow.cloud)}%` : '--';
+      document.getElementById('ecWind').textContent = ecNow.wind != null ? `${ecNow.wind.toFixed(1)} km/h` : '--';
 
-        const hourlyGrid = document.getElementById('hourlyGrid');
-        const cards = [];
-        for (let offset = 1; offset <= 12; offset++) {
-          const i = startIdx + offset;
-          if (i >= wnH.time.length) break;
-          const tStr = wnH.time[i];
-          const j = ecByTime.get(tStr) ?? i;
+      const hourlyGrid = document.getElementById('hourlyGrid');
+      const cards = [];
+      for (let offset = 1; offset <= 12; offset++) {
+        const i = startIdx + offset;
+        if (i >= wnH.time.length) break;
+        const tStr = wnH.time[i];
+        const j = ecByTime.get(tStr) ?? i;
 
-          const tBlend = blendValues(wnH.temperature_2m[i], ecH.temperature_2m[j], 1);
-          const rBlend = blendValues(wnH.precipitation[i], ecH.precipitation[j], 1);
-          const cBlend = blendValues(wnH.cloud_cover[i], ecH.cloud_cover[j], 0);
-          const hCond = describeWeather(rBlend, cBlend);
+        const tBlend = blendValues(wnH.temperature_2m[i], ecH.temperature_2m[j], 1);
+        const rBlend = blendValues(wnH.precipitation[i], ecH.precipitation[j], 1);
+        const cBlend = blendValues(wnH.cloud_cover[i], ecH.cloud_cover[j], 0);
+        const hCond = describeWeather(rBlend, cBlend);
 
-          const hourLabel = tStr.slice(11, 16);
-          cards.push(`
-            <div class="dw-subcard rounded-2xl bg-slate-900/50 border border-white/10 p-3 text-center flex flex-col items-center gap-1">
-              <span class="text-xs font-medium text-slate-400">${hourLabel}</span>
-              <span class="text-2xl my-0.5" aria-hidden="true">${hCond.emoji}</span>
-              <span class="text-base font-bold text-white">${tBlend !== null ? `${tBlend}°` : '--'}</span>
-              <span class="text-xs text-sky-300">${rBlend !== null ? `${rBlend} mm` : '--'}</span>
-            </div>
-          `);
-        }
-        hourlyGrid.innerHTML = cards.join('');
+        const hourLabel = tStr.slice(11, 16);
+        cards.push(`
+          <div class="dw-subcard rounded-2xl bg-slate-900/50 border border-white/10 p-3 text-center flex flex-col items-center gap-1">
+            <span class="text-xs font-medium text-slate-400">${hourLabel}</span>
+            <span class="text-2xl my-0.5" aria-hidden="true">${hCond.emoji}</span>
+            <span class="text-base font-bold text-white">${tBlend !== null ? `${tBlend}°` : '--'}</span>
+            <span class="text-xs text-sky-300">${rBlend !== null ? `${rBlend} mm` : '--'}</span>
+          </div>
+        `);
       }
+      hourlyGrid.innerHTML = cards.join('');
 
       allDailyDays = buildDailySummaries(wnH, ecH, cachedExtH);
       renderDailyList();
@@ -1489,7 +1127,7 @@
       renderDailyList();
     }
 
-    // 15. Fetch live model data for the selected Sri Lankan city
+    // 14. Fetch live model data for the selected Sri Lankan city
     async function loadForecast() {
       refreshBtn.disabled = true;
       refreshIcon.classList.add('animate-spin');
@@ -1534,7 +1172,7 @@
       }
     }
 
-    // 16. Satellite View (Leaflet + Esri World Imagery + RainViewer IR + NASA GIBS MODIS)
+    // 15. Satellite View (Leaflet + Esri World Imagery + RainViewer IR + NASA GIBS MODIS)
     function getYesterdayUtcIso() {
       const d = new Date(Date.now() - 86400000);
       return d.toISOString().slice(0, 10);
@@ -1666,7 +1304,7 @@
       }
     }
 
-    // 17. View Switching & Event Listeners
+    // 16. View Switching & Event Listeners
     function switchView(view) {
       if (view === 'satellite') {
         forecastView.classList.add('hidden');
@@ -1709,54 +1347,10 @@
       renderLankaQuip();
     });
 
-    tierActionBtn.addEventListener('click', () => {
-      if (isPro) {
-        isPro = false;
-        isAmoled = false;
-        try {
-          localStorage.setItem('dinel_is_pro', 'false');
-          localStorage.setItem('dinel_amoled', 'false');
-        } catch (_) {}
-        applyTierUI();
-      } else {
-        openUpgradeModal();
-      }
-    });
-
     amoledToggleBtn.addEventListener('click', () => {
-      if (!isPro) {
-        openUpgradeModal();
-        return;
-      }
       isAmoled = !isAmoled;
       try { localStorage.setItem('dinel_amoled', String(isAmoled)); } catch (_) {}
       applyAmoledTheme();
-    });
-
-    unlockProInlineBtn.addEventListener('click', openUpgradeModal);
-    compareUpgradeBtn.addEventListener('click', () => {
-      if (!isPro) openUpgradeModal();
-    });
-    footerUpgradeBtn.addEventListener('click', openUpgradeModal);
-    closeModalBtn.addEventListener('click', closeUpgradeModal);
-    continueBasicBtn.addEventListener('click', closeUpgradeModal);
-    upgradeModal.addEventListener('click', (e) => {
-      if (e.target === upgradeModal) closeUpgradeModal();
-    });
-
-    planYearlyBtn.addEventListener('click', () => selectPlan('yearly'));
-    planMonthlyBtn.addEventListener('click', () => selectPlan('monthly'));
-
-    confirmUpgradeBtn.addEventListener('click', () => {
-      isPro = true;
-      isAmoled = true;
-      try {
-        localStorage.setItem('dinel_is_pro', 'true');
-        localStorage.setItem('dinel_amoled', 'true');
-        localStorage.setItem('dinel_plan', selectedPlan);
-      } catch (_) {}
-      upgradeModal.classList.add('hidden');
-      applyTierUI();
     });
 
     cityButtons.addEventListener('click', (e) => {
@@ -1765,7 +1359,6 @@
     });
 
     wnWeightSlider.addEventListener('input', () => {
-      if (!isPro) return;
       wnWeightPct = Number(wnWeightSlider.value);
       try { localStorage.setItem('dinel_wn_weight', String(wnWeightPct)); } catch (_) {}
       updateWeightLabels();
@@ -1773,7 +1366,6 @@
     });
 
     resetWeightBtn.addEventListener('click', () => {
-      if (!isPro) return;
       wnWeightPct = 50;
       wnWeightSlider.value = '50';
       try { localStorage.setItem('dinel_wn_weight', '50'); } catch (_) {}
@@ -1812,11 +1404,10 @@
     // Initial render
     cityTitle.textContent = `${selectedCity.name}, Sri Lanka`;
     renderCityButtons();
-    selectPlan('yearly');
-    applyTierUI();
+    applyAmoledTheme();
+    updateWeightLabels();
     renderLankaQuip();
     loadForecast();
-    checkDailyUpgradePopup();
   </script>
 </body>
 </html>
