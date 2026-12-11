@@ -1,0 +1,8 @@
+{
+  "appId": "com.dinel.weather",
+  "appName": "Dinel Weather",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
