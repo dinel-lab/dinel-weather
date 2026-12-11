@@ -11,12 +11,22 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      overscroll-behavior-x: none;
     }
+
+    /* Hide scrollbar for clean horizontal tab & city strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
     #satelliteMap {
       height: 460px;
       width: 100%;
-      border-radius: 1.25rem;
+      border-radius: 1.5rem;
       z-index: 1;
       background: #0f172a;
     }
@@ -45,150 +55,353 @@
       background: #16161a !important;
       color: #ffffff !important;
     }
+    body.amoled .dw-tabbar {
+      background: #070709 !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+
+    /* View Transitions API for live sweeping fluid AMOLED flood */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+    ::view-transition-new(root) {
+      z-index: 9998;
+    }
+
+    /* Multi-layer liquid wavefront rings that travel with the slow AMOLED flood */
+    #amoledWaveRing,
+    #amoledWaveRipple {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+      pointer-events: none;
+      z-index: 10000;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+      filter: blur(2px);
+      will-change: transform, opacity, border-radius;
+    }
+    #amoledWaveRipple {
+      z-index: 9999;
+      filter: blur(6px);
+    }
+
+    /* Fallback fluid flood overlay for browsers without View Transitions */
+    #amoledFallbackFlood {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: clip-path, opacity;
+    }
+
+    /* Directional panel swipe animations */
+    @keyframes slideInFromRight {
+      from { opacity: 0.25; transform: translateX(32px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInFromLeft {
+      from { opacity: 0.25; transform: translateX(-32px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .panel-enter-right {
+      animation: slideInFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .panel-enter-left {
+      animation: slideInFromLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-sky-950 via-slate-900 to-teal-950 text-slate-100 antialiased">
-  <main class="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+  <!-- Fluid AMOLED transition elements -->
+  <div id="amoledWaveRing" aria-hidden="true"></div>
+  <div id="amoledWaveRipple" aria-hidden="true"></div>
+  <div id="amoledFallbackFlood" aria-hidden="true"></div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
     <!-- Brand & Header -->
-    <header class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="inline-flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-300 bg-teal-500/10 border border-teal-400/20 px-3 py-1 rounded-full">
-            <span>🌤️ Dinel Weather</span>
-            <span class="text-slate-400">•</span>
-            <span>WeatherNext 3 + ECMWF</span>
-          </span>
-        </div>
-        <h1 id="cityTitle" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
-          Colombo, Sri Lanka
-        </h1>
-        <p id="lastUpdated" class="text-sm text-slate-400 mt-0.5">
-          Loading latest WeatherNext 3 + ECMWF data...
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- View Switcher -->
-        <div class="inline-flex rounded-xl bg-white/10 p-1 border border-white/10" role="tablist" aria-label="App Views">
-          <button
-            id="tabForecast"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition cursor-pointer"
-          >
-            Forecast
-          </button>
-          <button
-            id="tabSatellite"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:text-white transition cursor-pointer"
-          >
-            🛰️ Satellite View
-          </button>
+    <header class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="flex items-center gap-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+            <span class="text-4xl sm:text-5xl select-none" aria-hidden="true">🌤️</span>
+            <span class="bg-gradient-to-r from-white via-sky-100 to-teal-200 bg-clip-text text-transparent">
+              Dinel Weather
+            </span>
+          </h1>
+          <div class="mt-2 flex flex-wrap items-center gap-2.5">
+            <span id="cityTitle" class="text-lg sm:text-xl font-bold text-sky-200">
+              Colombo, Sri Lanka
+            </span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-teal-300 bg-teal-500/10 border border-teal-400/20 px-2.5 py-1 rounded-full">
+              WeatherNext 3 + ECMWF
+            </span>
+          </div>
+          <p id="lastUpdated" class="text-xs sm:text-sm text-slate-400 mt-1">
+            Loading latest WeatherNext 3 + ECMWF data...
+          </p>
         </div>
 
-        <!-- AMOLED Night Mode Toggle -->
-        <button
-          id="amoledToggleBtn"
-          type="button"
-          title="Toggle True-Black AMOLED Night Mode"
-          class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold text-slate-100 border border-white/15 transition cursor-pointer"
-        >
-          <span id="amoledIcon" aria-hidden="true">🌙</span>
-          <span id="amoledLabel">AMOLED</span>
-        </button>
+        <!-- Top Action Buttons -->
+        <div class="flex items-center gap-2.5">
+          <button
+            id="amoledToggleBtn"
+            type="button"
+            title="Toggle True-Black AMOLED Night Mode"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-sm font-semibold text-slate-100 border border-white/15 transition cursor-pointer"
+          >
+            <span id="amoledIcon" class="text-lg" aria-hidden="true">🌙</span>
+            <span id="amoledLabel">AMOLED</span>
+          </button>
 
+          <button
+            id="refreshBtn"
+            type="button"
+            title="Refresh live forecast"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-sm border border-white/15 transition cursor-pointer disabled:opacity-50"
+          >
+            <svg id="refreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Weather Fun Fact Banner (105 built-in + live internet sync) -->
+      <div class="dw-subcard rounded-2xl bg-gradient-to-r from-sky-500/10 via-teal-500/10 to-sky-500/10 border border-sky-400/20 px-4 py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-0.5">
+            <span class="text-xs font-bold text-teal-300">💡 Weather Fact</span>
+            <span id="factStatusBadge" class="text-[11px] font-medium text-slate-400">1 / 105</span>
+          </div>
+          <p id="funFactText" class="text-xs sm:text-sm text-sky-100 leading-snug">
+            A single fluffy cumulus cloud can weigh around 500,000 kg — roughly as much as 100 elephants.
+          </p>
+        </div>
         <button
-          id="refreshBtn"
+          id="nextFactBtn"
           type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-sm border border-white/15 transition cursor-pointer disabled:opacity-50"
+          title="Show a new weather fun fact"
+          class="text-xs font-semibold px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-teal-200 transition cursor-pointer shrink-0"
         >
-          <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span class="hidden sm:inline">Refresh</span>
+          New Fact ↻
         </button>
       </div>
+
+      <!-- Compact Town Search + Single-Row City Switcher -->
+      <section aria-label="Sri Lankan Town Search and Presets" class="space-y-3">
+        <div class="relative">
+          <form id="townSearchForm" class="flex gap-2">
+            <input
+              id="townSearchInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Search any Sri Lankan town (e.g., Kandana, Negombo, Ella, Matara)..."
+              class="dw-subcard flex-1 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
+            />
+            <button
+              id="townSearchBtn"
+              type="submit"
+              class="px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition cursor-pointer shrink-0"
+            >
+              Search
+            </button>
+          </form>
+          <div
+            id="townSearchResults"
+            class="hidden absolute left-0 right-0 mt-2 z-30 rounded-2xl bg-slate-950 border border-white/15 shadow-2xl overflow-hidden divide-y divide-white/10"
+          ></div>
+        </div>
+
+        <nav aria-label="Quick Sri Lankan Cities" class="overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5">
+          <div id="cityButtons" class="flex items-center gap-2.5 flex-nowrap w-max"></div>
+        </nav>
+      </section>
     </header>
-
-    <!-- Sri Lankan City Switcher + Custom Town Search -->
-    <section aria-label="Sri Lankan Town Search and Presets" class="space-y-3">
-      <div class="relative">
-        <form id="townSearchForm" class="flex gap-2">
-          <input
-            id="townSearchInput"
-            type="text"
-            autocomplete="off"
-            placeholder="Search any Sri Lankan town (e.g., Kandana, Negombo, Ella, Matara)..."
-            class="dw-subcard flex-1 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
-          />
-          <button
-            id="townSearchBtn"
-            type="submit"
-            class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition cursor-pointer shrink-0"
-          >
-            Search
-          </button>
-        </form>
-        <div
-          id="townSearchResults"
-          class="hidden absolute left-0 right-0 mt-1.5 z-30 rounded-2xl bg-slate-950 border border-white/15 shadow-2xl overflow-hidden divide-y divide-white/10"
-        ></div>
-      </div>
-
-      <nav aria-label="Quick Sri Lankan Cities" class="flex flex-wrap items-center gap-2">
-        <div id="cityButtons" class="flex flex-wrap items-center gap-2"></div>
-      </nav>
-    </section>
 
     <!-- Error Banner (hidden by default) -->
     <div id="errorBox" class="hidden rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200 flex items-center justify-between gap-3">
       <span id="errorText">Could not load weather data.</span>
-      <button id="retryBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 font-medium text-rose-100 cursor-pointer shrink-0">
+      <button id="retryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 font-semibold text-rose-100 cursor-pointer shrink-0">
         Try Again
       </button>
     </div>
 
-    <!-- VIEW 1: FORECAST VIEW -->
-    <div id="forecastView" class="space-y-6">
-      <!-- Main Blended Forecast Card -->
-      <section class="dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div class="flex items-center gap-4">
-            <div id="heroEmoji" class="text-5xl sm:text-6xl select-none" aria-hidden="true">🌤️</div>
+    <!-- Section Drop-Down Menu -->
+    <nav aria-label="Weather Sections" class="relative z-20">
+      <button
+        id="sectionDropdownBtn"
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="sectionDropdownMenu"
+        class="dw-tabbar w-full flex flex-col gap-3 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 backdrop-blur-md border border-sky-400/35 px-4 sm:px-5 py-3.5 shadow-lg transition cursor-pointer text-left"
+      >
+        <span class="w-full flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Menu</span>
+          </span>
+          <span class="flex items-center gap-2 shrink-0">
+            <span id="sectionCounter" class="text-xs font-semibold text-sky-200 bg-sky-500/20 border border-sky-400/30 px-2.5 py-1 rounded-full">1 / 6</span>
+            <svg id="sectionChevron" class="w-5 h-5 text-sky-300 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </span>
+        </span>
+
+        <span class="w-full flex items-center gap-3 pt-1 border-t border-white/10">
+          <span id="currentSectionIcon" class="text-2xl sm:text-3xl leading-none select-none shrink-0" aria-hidden="true">☀️</span>
+          <span class="min-w-0">
+            <span id="currentSectionLabel" class="block text-base sm:text-lg font-bold text-white leading-snug">Now</span>
+            <span id="currentSectionSub" class="block text-xs sm:text-sm text-slate-300 leading-snug">Live blended weather</span>
+          </span>
+        </span>
+      </button>
+
+      <div
+        id="sectionDropdownMenu"
+        role="listbox"
+        aria-label="Select weather section"
+        class="hidden dw-card absolute left-0 right-0 mt-2 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-white/15 shadow-2xl overflow-hidden divide-y divide-white/10"
+      >
+        <button type="button" role="option" data-tab="now" aria-selected="true"
+          class="section-option w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left bg-sky-500/15 hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-3.5">
+            <span class="text-2xl" aria-hidden="true">☀️</span>
+            <span>
+              <span class="block text-sm sm:text-base font-bold text-white">Now</span>
+              <span class="block text-xs text-slate-400">Live blended weather</span>
+            </span>
+          </span>
+          <span class="option-check text-sky-400 font-bold text-sm">✓</span>
+        </button>
+
+        <button type="button" role="option" data-tab="hourly" aria-selected="false"
+          class="section-option w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-3.5">
+            <span class="text-2xl" aria-hidden="true">🕒</span>
+            <span>
+              <span class="block text-sm sm:text-base font-bold text-white">Next 12 Hours</span>
+              <span class="block text-xs text-slate-400">Hourly temperature &amp; rain</span>
+            </span>
+          </span>
+          <span class="option-check hidden text-sky-400 font-bold text-sm">✓</span>
+        </button>
+
+        <button type="button" role="option" data-tab="trend" aria-selected="false"
+          class="section-option w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-3.5">
+            <span class="text-2xl" aria-hidden="true">📈</span>
+            <span>
+              <span class="block text-sm sm:text-base font-bold text-white">Temp &amp; Rain Trend</span>
+              <span class="block text-xs text-slate-400">Interactive 20-day chart</span>
+            </span>
+          </span>
+          <span class="option-check hidden text-sky-400 font-bold text-sm">✓</span>
+        </button>
+
+        <button type="button" role="option" data-tab="daily" aria-selected="false"
+          class="section-option w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-3.5">
+            <span class="text-2xl" aria-hidden="true">📅</span>
+            <span>
+              <span class="block text-sm sm:text-base font-bold text-white">20-Day Forecast</span>
+              <span class="block text-xs text-slate-400">Daily highs, lows &amp; wind</span>
+            </span>
+          </span>
+          <span class="option-check hidden text-sky-400 font-bold text-sm">✓</span>
+        </button>
+
+        <button type="button" role="option" data-tab="satellite" aria-selected="false"
+          class="section-option w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-3.5">
+            <span class="text-2xl" aria-hidden="true">🛰️</span>
+            <span>
+              <span class="block text-sm sm:text-base font-bold text-white">Satellite View</span>
+              <span class="block text-xs text-slate-400">Live Sri Lanka cloud radar</span>
+            </span>
+          </span>
+          <span class="option-check hidden text-sky-400 font-bold text-sm">✓</span>
+        </button>
+
+        <button type="button" role="option" data-tab="models" aria-selected="false"
+          class="section-option w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-white/10 transition cursor-pointer">
+          <span class="flex items-center gap-3.5">
+            <span class="text-2xl" aria-hidden="true">⚙️</span>
+            <span>
+              <span class="block text-sm sm:text-base font-bold text-white">Settings</span>
+              <span class="block text-xs text-slate-400">Model balance &amp; agreement</span>
+            </span>
+          </span>
+          <span class="option-check hidden text-sky-400 font-bold text-sm">✓</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Swipeable Stage -->
+    <div id="swipeStage" class="min-h-[420px] select-none sm:select-auto">
+
+      <!-- PANEL 1: NOW (Clean, Uncluttered Homepage) -->
+      <section data-panel="now" class="tab-panel dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-7 sm:p-10 shadow-2xl space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-8">
+          <div class="flex items-center gap-6">
+            <div id="heroEmoji" class="text-7xl sm:text-8xl leading-none select-none drop-shadow-lg" aria-hidden="true">🌤️</div>
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Combined Forecast (Now)</p>
+              <p class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-sky-300">Combined Forecast</p>
               <div class="flex items-baseline gap-2 mt-1">
-                <span id="heroTemp" class="text-5xl sm:text-6xl font-bold tracking-tight text-white">--°</span>
-                <span class="text-lg text-slate-300">C</span>
+                <span id="heroTemp" class="text-6xl sm:text-7xl font-extrabold tracking-tight text-white">--°</span>
+                <span class="text-2xl text-slate-300 font-semibold">C</span>
               </div>
-              <p id="heroCondition" class="text-base text-slate-200 font-medium mt-1">Fetching forecast...</p>
+              <p id="heroCondition" class="text-lg sm:text-xl text-slate-200 font-semibold mt-1.5">Fetching forecast...</p>
             </div>
           </div>
 
-          <!-- Key Metrics -->
-          <div class="grid grid-cols-3 gap-3 sm:gap-4">
-            <div class="dw-subcard rounded-2xl bg-slate-900/50 border border-white/10 p-3.5 text-center">
-              <p class="text-xs text-slate-400">Rain</p>
-              <p id="heroRain" class="mt-1 text-lg font-semibold text-sky-300">-- mm</p>
-            </div>
-            <div class="dw-subcard rounded-2xl bg-slate-900/50 border border-white/10 p-3.5 text-center">
-              <p class="text-xs text-slate-400">Clouds</p>
-              <p id="heroCloud" class="mt-1 text-lg font-semibold text-slate-100">--%</p>
-            </div>
-            <div class="dw-subcard rounded-2xl bg-slate-900/50 border border-white/10 p-3.5 text-center">
-              <p class="text-xs text-slate-400">Wind</p>
-              <p id="heroWind" class="mt-1 text-lg font-semibold text-teal-300">-- km/h</p>
-            </div>
+          <!-- Quick Model Badge -->
+          <div class="dw-subcard rounded-2xl bg-slate-950/50 border border-white/10 px-5 py-4 flex flex-col gap-1.5 sm:text-right">
+            <span id="agreementBadgeHome" class="inline-flex sm:self-end items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200">
+              Checking Agreement...
+            </span>
+            <p id="blendSummaryHome" class="text-xs text-slate-400">
+              50% WeatherNext 3 • 50% ECMWF
+            </p>
+          </div>
+        </div>
+
+        <!-- Spacious Big-Icon Metrics -->
+        <div class="grid grid-cols-3 gap-4 sm:gap-5">
+          <div class="dw-subcard rounded-3xl bg-slate-900/50 border border-white/10 p-5 sm:p-6 text-center space-y-2">
+            <div class="text-3xl sm:text-4xl" aria-hidden="true">💧</div>
+            <p class="text-xs sm:text-sm text-slate-400 font-medium">Rain</p>
+            <p id="heroRain" class="text-xl sm:text-2xl font-bold text-sky-300">-- mm</p>
+          </div>
+          <div class="dw-subcard rounded-3xl bg-slate-900/50 border border-white/10 p-5 sm:p-6 text-center space-y-2">
+            <div class="text-3xl sm:text-4xl" aria-hidden="true">☁️</div>
+            <p class="text-xs sm:text-sm text-slate-400 font-medium">Clouds</p>
+            <p id="heroCloud" class="text-xl sm:text-2xl font-bold text-slate-100">--%</p>
+          </div>
+          <div class="dw-subcard rounded-3xl bg-slate-900/50 border border-white/10 p-5 sm:p-6 text-center space-y-2">
+            <div class="text-3xl sm:text-4xl" aria-hidden="true">💨</div>
+            <p class="text-xs sm:text-sm text-slate-400 font-medium">Wind</p>
+            <p id="heroWind" class="text-xl sm:text-2xl font-bold text-teal-300">-- km/h</p>
           </div>
         </div>
 
         <!-- Funny Sri Lankan Weather Vibe Box -->
-        <div class="dw-subcard mt-5 rounded-2xl bg-sky-500/10 border border-sky-400/20 px-4 py-3 flex items-center justify-between gap-3">
-          <p class="text-xs sm:text-sm text-sky-100">
+        <div class="dw-subcard rounded-3xl bg-sky-500/10 border border-sky-400/20 px-5 py-4 flex items-center justify-between gap-4">
+          <p class="text-sm sm:text-base text-sky-100 leading-relaxed">
             <span class="font-bold text-amber-300">🇱🇰 Lanka Vibe:</span>
             <span id="lankaQuipText">Checking if you should take the clothes off the line, machan...</span>
           </p>
@@ -196,36 +409,143 @@
             id="nextQuipBtn"
             type="button"
             title="Show another Sri Lankan weather joke"
-            class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-sky-200 transition cursor-pointer shrink-0"
+            class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 transition cursor-pointer shrink-0"
           >
             Another 😂
           </button>
         </div>
 
-        <!-- Model Agreement Indicator (Next 24 Hours) -->
-        <div class="dw-subcard mt-4 rounded-2xl bg-slate-950/50 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="agreementBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200">
-              Checking Agreement...
-            </span>
-            <span id="agreementDetail" class="text-xs text-slate-300">
-              Comparing WeatherNext 3 vs. ECMWF over the next 24 hours
-            </span>
+        <!-- Subtle Swipe Hint -->
+        <div class="flex items-center justify-between pt-2 text-xs text-slate-400">
+          <span>Swipe left or right to explore hourly, charts, 20-day &amp; satellite</span>
+          <button id="goHourlyHint" type="button" class="font-semibold text-sky-300 hover:text-sky-200 cursor-pointer shrink-0">
+            Next 12 Hours →
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 2: NEXT 12 HOURS -->
+      <section data-panel="hourly" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="text-2xl" aria-hidden="true">🕒</span>
+              <span>Next 12 Hours</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Hour-by-hour WeatherNext 3 + ECMWF blended forecast
+            </p>
+          </div>
+        </div>
+        <div id="hourlyGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <div class="col-span-full text-center text-sm text-slate-400 py-8">Loading hourly forecast...</div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: TEMPERATURE & RAIN TREND CHART -->
+      <section data-panel="trend" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="text-2xl" aria-hidden="true">📈</span>
+              <span>Temperature &amp; Rain Trend</span>
+            </h2>
+            <p id="chartSubtitle" class="text-xs sm:text-sm text-slate-400 mt-1">
+              Daily High / Low (°C) and Total Rainfall (mm)
+            </p>
+          </div>
+
+          <div class="dw-subcard inline-flex rounded-xl bg-slate-900/60 p-1 border border-white/10 text-xs">
+            <button data-range="all" type="button" class="range-btn px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer">
+              All 20 Days
+            </button>
+            <button data-range="7" type="button" class="range-btn px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
+              7 Days
+            </button>
+            <button data-range="ext" type="button" class="range-btn px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
+              Days 16–20
+            </button>
           </div>
         </div>
 
+        <div class="flex flex-wrap items-center gap-5 text-xs sm:text-sm text-slate-300">
+          <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400"></span>High °C</span>
+          <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-400"></span>Low °C</span>
+          <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-sky-400/75"></span>Rain mm</span>
+        </div>
+
+        <div class="relative h-80 sm:h-96 w-full">
+          <canvas id="trendChart" aria-label="20-day temperature and rainfall chart"></canvas>
+        </div>
+      </section>
+
+      <!-- PANEL 4: 20-DAY DAILY FORECAST -->
+      <section data-panel="daily" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="text-2xl" aria-hidden="true">📅</span>
+              <span>20-Day Forecast</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Days 1–15: WeatherNext 3 + ECMWF blend • Days 16–20: GFS Ensemble
+            </p>
+          </div>
+
+          <div class="dw-subcard inline-flex rounded-xl bg-slate-900/60 p-1 border border-white/10 text-xs">
+            <button data-range="all" type="button" class="range-btn px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer">
+              All 20 Days
+            </button>
+            <button data-range="7" type="button" class="range-btn px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
+              7 Days
+            </button>
+            <button data-range="ext" type="button" class="range-btn px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
+              Days 16–20
+            </button>
+          </div>
+        </div>
+
+        <div id="dailyList" class="divide-y divide-white/10">
+          <div class="text-center text-sm text-slate-400 py-8">Loading 20-day forecast...</div>
+        </div>
+      </section>
+
+      <!-- PANEL 5: AI MODELS & BLEND CONTROLS -->
+      <section data-panel="models" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-7">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+            <span class="text-2xl" aria-hidden="true">⚙️</span>
+            <span>Settings</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Compare Google DeepMind WeatherNext 3 against ECMWF IFS and tune your preferred balance
+          </p>
+        </div>
+
+        <!-- 24-Hour Model Agreement Indicator -->
+        <div class="dw-subcard rounded-3xl bg-slate-950/50 border border-white/10 p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="agreementBadge" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200">
+              Checking Agreement...
+            </span>
+          </div>
+          <p id="agreementDetail" class="text-sm text-slate-300 leading-relaxed">
+            Comparing WeatherNext 3 vs. ECMWF over the next 24 hours
+          </p>
+        </div>
+
         <!-- Model Weight Slider -->
-        <div class="mt-5 pt-5 border-t border-white/10 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-sky-300">WeatherNext 3: <span id="wnWeightLabel">50%</span></span>
+        <div class="dw-subcard rounded-3xl bg-slate-950/40 border border-white/10 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-sky-300">WeatherNext 3: <span id="wnWeightLabel">50%</span></span>
               <span class="text-slate-500">|</span>
-              <span class="font-semibold text-teal-300">ECMWF IFS: <span id="ecWeightLabel">50%</span></span>
+              <span class="font-bold text-teal-300">ECMWF IFS: <span id="ecWeightLabel">50%</span></span>
             </div>
             <button
               id="resetWeightBtn"
               type="button"
-              class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer"
+              class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer"
             >
               Reset 50/50
             </button>
@@ -238,147 +558,88 @@
             step="5"
             value="50"
             aria-label="Adjust blend weight between WeatherNext 3 and ECMWF IFS"
-            class="w-full accent-sky-400 cursor-pointer"
+            class="w-full h-2 accent-sky-400 cursor-pointer"
           />
-          <div class="flex justify-between text-[11px] text-slate-400">
+          <div class="flex justify-between text-xs text-slate-400">
             <span>100% ECMWF</span>
             <span>Balanced (50/50)</span>
             <span>100% WeatherNext 3</span>
           </div>
-        </div>
-
-        <!-- Toggle for Model Breakdown -->
-        <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <p id="blendSummaryText" class="text-xs text-slate-300">
+          <p id="blendSummaryText" class="text-xs sm:text-sm text-slate-300 pt-1">
             Blended <span class="font-semibold text-white">50% WeatherNext 3</span> &amp; <span class="font-semibold text-white">50% ECMWF IFS</span>.
           </p>
-          <button
-            id="toggleModelsBtn"
-            type="button"
-            class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 transition cursor-pointer"
-          >
-            Show Model Breakdown
-          </button>
         </div>
 
-        <!-- Side-by-Side Model Comparison -->
-        <div id="modelBreakdown" class="hidden mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="dw-subcard rounded-2xl bg-slate-950/60 border border-sky-400/20 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">Google WeatherNext 3</p>
-            <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
-              <div><span class="text-slate-400">Temp:</span> <span id="wnTemp" class="font-semibold">--</span></div>
-              <div><span class="text-slate-400">Rain:</span> <span id="wnRain" class="font-semibold">--</span></div>
-              <div><span class="text-slate-400">Clouds:</span> <span id="wnCloud" class="font-semibold">--</span></div>
-              <div><span class="text-slate-400">Wind:</span> <span id="wnWind" class="font-semibold">--</span></div>
+        <!-- Side-by-Side Raw Model Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="dw-subcard rounded-3xl bg-slate-950/60 border border-sky-400/25 p-5 sm:p-6 space-y-3">
+            <p class="text-sm font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">🧠</span>
+              <span>Google WeatherNext 3</span>
+            </p>
+            <div class="grid grid-cols-2 gap-3 text-sm sm:text-base">
+              <div><span class="text-slate-400 block text-xs">Temp</span> <span id="wnTemp" class="font-bold text-white">--</span></div>
+              <div><span class="text-slate-400 block text-xs">Rain</span> <span id="wnRain" class="font-bold text-sky-300">--</span></div>
+              <div><span class="text-slate-400 block text-xs">Clouds</span> <span id="wnCloud" class="font-bold text-slate-100">--</span></div>
+              <div><span class="text-slate-400 block text-xs">Wind</span> <span id="wnWind" class="font-bold text-teal-300">--</span></div>
             </div>
           </div>
-          <div class="dw-subcard rounded-2xl bg-slate-950/60 border border-teal-400/20 p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-teal-300">ECMWF IFS</p>
-            <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
-              <div><span class="text-slate-400">Temp:</span> <span id="ecTemp" class="font-semibold">--</span></div>
-              <div><span class="text-slate-400">Rain:</span> <span id="ecRain" class="font-semibold">--</span></div>
-              <div><span class="text-slate-400">Clouds:</span> <span id="ecCloud" class="font-semibold">--</span></div>
-              <div><span class="text-slate-400">Wind:</span> <span id="ecWind" class="font-semibold">--</span></div>
+
+          <div class="dw-subcard rounded-3xl bg-slate-950/60 border border-teal-400/25 p-5 sm:p-6 space-y-3">
+            <p class="text-sm font-bold uppercase tracking-wider text-teal-300 flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">🌍</span>
+              <span>ECMWF IFS</span>
+            </p>
+            <div class="grid grid-cols-2 gap-3 text-sm sm:text-base">
+              <div><span class="text-slate-400 block text-xs">Temp</span> <span id="ecTemp" class="font-bold text-white">--</span></div>
+              <div><span class="text-slate-400 block text-xs">Rain</span> <span id="ecRain" class="font-bold text-sky-300">--</span></div>
+              <div><span class="text-slate-400 block text-xs">Clouds</span> <span id="ecCloud" class="font-bold text-slate-100">--</span></div>
+              <div><span class="text-slate-400 block text-xs">Wind</span> <span id="ecWind" class="font-bold text-teal-300">--</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Next 12 Hours Blended Forecast -->
-      <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4">
-          Next 12 Hours (Blended)
-        </h2>
-        <div id="hourlyGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-          <div class="col-span-full text-center text-sm text-slate-400 py-6">Loading hourly forecast...</div>
-        </div>
-      </section>
-
-      <!-- 20-Day Temperature & Rain Trend Chart -->
-      <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- PANEL 6: SATELLITE VIEW OF SRI LANKA -->
+      <section data-panel="satellite" class="tab-panel hidden dw-card rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">
-              Temperature &amp; Rain Trend
+            <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="text-2xl" aria-hidden="true">🛰️</span>
+              <span>Sri Lanka Satellite View</span>
             </h2>
-            <p id="chartSubtitle" class="text-xs text-slate-400 mt-0.5">
-              Daily High / Low (°C) and Total Rainfall (mm) for the selected range
+            <p id="satStatus" class="text-xs sm:text-sm text-slate-300 mt-1">
+              Live infrared cloud &amp; satellite imagery over Sri Lanka
             </p>
           </div>
-          <div class="flex items-center gap-3 text-[11px] text-slate-300">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>High °C</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>Low °C</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/70"></span>Rain mm</span>
-          </div>
-        </div>
-        <div class="relative h-72 w-full">
-          <canvas id="trendChart" aria-label="20-day temperature and rainfall chart"></canvas>
-        </div>
-      </section>
 
-      <!-- 20-Day Extended Daily Forecast -->
-      <section class="dw-card rounded-3xl bg-white/5 border border-white/10 p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">
-              20-Day Daily Forecast
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Days 1–15: WeatherNext 3 + ECMWF blend • Days 16–20: GFS Ensemble extended range
-            </p>
-          </div>
-          <div class="dw-subcard inline-flex rounded-xl bg-slate-900/60 p-1 border border-white/10 text-xs">
-            <button id="rangeAllBtn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer">
-              All 20 Days
-            </button>
-            <button id="range7Btn" type="button" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
-              7 Days
-            </button>
-            <button id="rangeExtBtn" type="button" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
-              Days 16–20
-            </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="dw-subcard inline-flex rounded-xl bg-slate-900/70 p-1 border border-white/10 text-xs">
+              <button id="layerIrBtn" type="button" class="px-3.5 py-2 rounded-lg bg-teal-400 text-slate-950 font-semibold cursor-pointer">
+                Live IR Clouds
+              </button>
+              <button id="layerNasaBtn" type="button" class="px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
+                NASA True-Color
+              </button>
+            </div>
+            <label class="dw-subcard inline-flex items-center gap-2 text-xs text-slate-300 bg-slate-900/70 px-3.5 py-2 rounded-xl border border-white/10">
+              <span>Opacity</span>
+              <input id="satOpacity" type="range" min="20" max="100" value="75" class="w-20 accent-sky-400 cursor-pointer" />
+            </label>
           </div>
         </div>
 
-        <div id="dailyList" class="divide-y divide-white/10">
-          <div class="text-center text-sm text-slate-400 py-6">Loading 20-day forecast...</div>
+        <div id="satelliteMap" aria-label="Interactive satellite weather map of Sri Lanka"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span>Pan or zoom anywhere across Sri Lanka &amp; the Indian Ocean — spot that 4 PM monsoon cloud early!</span>
+          <span>Imagery: Esri World Imagery • RainViewer IR • NASA GIBS MODIS</span>
         </div>
       </section>
     </div>
 
-    <!-- VIEW 2: OPTIONAL SATELLITE VIEW OF SRI LANKA -->
-    <section id="satelliteView" class="dw-card hidden rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-5 sm:p-6 space-y-4 shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-white">Sri Lanka Satellite Weather View</h2>
-          <p id="satStatus" class="text-xs text-slate-300 mt-0.5">
-            Live infrared cloud &amp; satellite imagery over Sri Lanka
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="dw-subcard inline-flex rounded-xl bg-slate-900/70 p-1 border border-white/10 text-xs">
-            <button id="layerIrBtn" type="button" class="px-3 py-1.5 rounded-lg bg-teal-400 text-slate-950 font-semibold cursor-pointer">
-              Live IR Clouds
-            </button>
-            <button id="layerNasaBtn" type="button" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer">
-              NASA True-Color
-            </button>
-          </div>
-          <label class="dw-subcard inline-flex items-center gap-2 text-xs text-slate-300 bg-slate-900/70 px-3 py-1.5 rounded-xl border border-white/10">
-            <span>Opacity</span>
-            <input id="satOpacity" type="range" min="20" max="100" value="75" class="w-20 accent-sky-400 cursor-pointer" />
-          </label>
-        </div>
-      </div>
-
-      <div id="satelliteMap" aria-label="Interactive satellite weather map of Sri Lanka"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <span>Pan or zoom anywhere across Sri Lanka &amp; the Indian Ocean — spot that 4 PM monsoon cloud early!</span>
-        <span>Imagery: Esri World Imagery • RainViewer IR • NASA GIBS MODIS</span>
-      </div>
-    </section>
+    <!-- Bottom Page Dots Indicator -->
+    <div id="pageDots" class="flex items-center justify-center gap-2 pt-1 pb-2" aria-hidden="true"></div>
   </main>
 
   <script>
@@ -392,6 +653,131 @@
       { id: 'trincomalee', name: 'Trincomalee', region: 'Eastern', lat: 8.5667, lon: 81.2333 }
     ];
     const SRI_LANKA_CENTER = [7.8731, 80.7718];
+    const TAB_ORDER = ['now', 'hourly', 'trend', 'daily', 'satellite', 'models'];
+    const SECTION_META = {
+      now: { icon: '☀️', label: 'Now', sub: 'Live blended weather' },
+      hourly: { icon: '🕒', label: 'Next 12 Hours', sub: 'Hourly temperature & rain' },
+      trend: { icon: '📈', label: 'Temp & Rain Trend', sub: 'Interactive 20-day chart' },
+      daily: { icon: '📅', label: '20-Day Forecast', sub: 'Daily highs, lows & wind' },
+      models: { icon: '⚙️', label: 'Settings', sub: 'Model balance & agreement' },
+      satellite: { icon: '🛰️', label: 'Satellite View', sub: 'Live Sri Lanka cloud radar' }
+    };
+
+    // 105 built-in weather facts + live internet sync (GitHub facts.json & Wikipedia meteorology)
+    const REMOTE_FACTS_URL = 'https://raw.githubusercontent.com/dinel-lab/dinel-weather/main/facts.json';
+    const WIKI_WEATHER_TOPICS = [
+      'Monsoon', 'Cumulonimbus_cloud', 'Petrichor', 'Rainbow', 'Lightning', 'Tropical_cyclone',
+      'Jet_stream', 'Coriolis_force', 'Sea_breeze', 'Waterspout', 'Virga', 'Mammatus_cloud',
+      'Lenticular_cloud', 'Green_flash', 'Sun_dog', 'Intertropical_Convergence_Zone',
+      'Indian_Ocean_Dipole', 'Dew_point', 'Heat_index', 'Atmospheric_pressure'
+    ];
+    const BUILT_IN_WEATHER_FACTS = [
+      "A single fluffy cumulus cloud can weigh around 500,000 kg — roughly as much as 100 elephants.",
+      "A bolt of lightning heats the air around it to roughly 30,000°C — about five times hotter than the Sun's surface.",
+      "Falling raindrops are not teardrop-shaped; air resistance flattens their bottoms so they look like tiny hamburger buns.",
+      "Sri Lanka experiences two distinct monsoon seasons each year: the Southwest (Yala) and Northeast (Maha) monsoons.",
+      "The earthy scent after rain falls on dry ground is called petrichor, released by plant oils and soil bacteria.",
+      "Lightning strikes Earth roughly 100 times every second — more than 8 million strikes a day.",
+      "Divide the seconds between seeing lightning and hearing thunder by 3 to estimate the storm's distance in kilometers.",
+      "For every 1°C increase in air temperature, the atmosphere can hold roughly 7% more water vapor.",
+      "Clouds appear white because their microscopic droplets scatter all wavelengths of visible sunlight evenly.",
+      "Thunder is the shockwave created when lightning superheats air in a fraction of a second, causing it to expand explosively.",
+      "Rainbows are actually full circles; from the ground, the horizon hides the lower half.",
+      "Tropical ocean surface waters generally need to be at least 26.5°C to fuel a tropical cyclone.",
+      "Dew forms overnight when ground surfaces cool down to the air's dew point, causing water vapor to condense.",
+      "Fog is simply a stratus cloud that forms right at ground level.",
+      "A cumulonimbus storm cloud can tower more than 12 kilometers high into the upper troposphere.",
+      "Hailstones grow in layers as thunderstorm updrafts toss frozen pellets repeatedly through supercooled water.",
+      "Warm air is less dense than cold air, which is why heated air rises and drives afternoon tropical showers.",
+      "The eye of a strong tropical cyclone is eerily calm because air slowly sinks at its center.",
+      "The strongest winds in a cyclone are found in the eyewall surrounding the calm center.",
+      "Sri Lanka's central highlands act like a giant weather barrier, trapping rain on one side while keeping the other side drier.",
+      "Virga is rain that falls from a cloud but evaporates in dry air before ever reaching the ground.",
+      "Sunsets look red and orange because sunlight travels through more atmosphere, scattering away blue light.",
+      "Wind always blows from areas of higher atmospheric pressure toward areas of lower atmospheric pressure.",
+      "The Coriolis effect makes cyclones spin counterclockwise in the Northern Hemisphere and clockwise in the Southern Hemisphere.",
+      "Because Sri Lanka sits close to the Equator, the Coriolis force is weak near the island, so cyclones rarely form right on the Equator.",
+      "Air pressure drops steadily as you climb into Sri Lanka's hill country, which is why Nuwara Eliya stays cool year-round.",
+      "On average, air temperature drops by about 6.5°C for every 1,000 meters you climb in altitude.",
+      "Sea breezes blow from ocean to land during the afternoon because land heats up much faster than water.",
+      "At night, the breeze often reverses into a land breeze as the ground cools faster than the surrounding ocean.",
+      "Cirrus clouds are made entirely of tiny ice crystals floating high in the freezing upper atmosphere.",
+      "A halo around the Sun or Moon is caused by sunlight or moonlight refracting through hexagonal ice crystals in high cirrus clouds.",
+      "The Beaufort Scale measures wind strength from 0 (calm) to 12 (hurricane-force) based on visible effects on land and sea.",
+      "Barometers measure atmospheric pressure; a rapid drop in pressure often signals an approaching storm.",
+      "Humidity feels muggier in tropical cities like Colombo because moist air slows down sweat evaporation from your skin.",
+      "The Heat Index combines air temperature and relative humidity to estimate how hot it actually feels outdoors.",
+      "A microburst is a sudden, localized downdraft in a thunderstorm that can produce brief, intense straight-line winds.",
+      "Waterspouts are rotating columns of air and mist that form over warm coastal waters and lagoons.",
+      "Most raindrops fall at speeds between 15 and 35 km/h depending on their size.",
+      "Drizzle droplets are smaller than 0.5 millimeters across, which is why they seem to float gently downward.",
+      "Cloud-to-cloud lightning is far more common than lightning that strikes the ground.",
+      "Heat lightning is not a special type of lightning — it is simply a distant thunderstorm too far away for you to hear the thunder.",
+      "A double rainbow has its outer band's colors reversed because sunlight reflects twice inside each raindrop.",
+      "No two people see the exact same rainbow because every viewer sees light refracted from different droplets at a 42-degree angle.",
+      "The Intertropical Convergence Zone (ITCZ) is a belt of thunderstorms near the Equator where Northern and Southern trade winds collide.",
+      "Sri Lanka's two inter-monsoon periods often bring sunny mornings followed by sharp afternoon and evening thunderstorms.",
+      "Jet streams are narrow ribbons of fast-moving air high in the atmosphere that steer major global weather systems.",
+      "El Niño and La Niña are Pacific Ocean temperature patterns that can shift monsoon rainfall across the entire Indian Ocean.",
+      "The Indian Ocean Dipole (IOD) is a sea-surface temperature seesaw that strongly influences Sri Lanka's seasonal rainfall.",
+      "Weather satellites orbit Earth either in geostationary orbit (watching one region nonstop) or polar orbit (scanning the whole globe).",
+      "Infrared satellite maps detect cloud-top temperatures — the coldest, brightest cloud tops usually mark the tallest storm clouds.",
+      "Weather balloons carry radiosondes up to 30 km high twice a day worldwide to measure temperature, humidity, and winds.",
+      "Modern AI weather models like WeatherNext 3 learn atmospheric patterns from decades of global weather records.",
+      "Physics-based models like ECMWF IFS divide Earth's atmosphere into a 3D grid and solve fluid-dynamics equations step by step.",
+      "Ensemble forecasts run a weather model many times with tiny tweaks to measure how confident meteorologists are.",
+      "A 100% chance of rain means the model is confident rain will occur somewhere in the forecast area, not necessarily all day.",
+      "Rain gauges measure rainfall in millimeters — 1 mm of rain equals 1 liter of water spread over 1 square meter.",
+      "A heavy tropical downpour of 50 mm in one hour dumps 50 liters of water onto every single square meter of ground.",
+      "Urban areas like Colombo stay warmer at night than rural towns because concrete and asphalt trap daytime heat.",
+      "Trees and parks cool neighborhoods by providing shade and releasing moisture through evapotranspiration.",
+      "Ozone in the upper stratosphere protects life on Earth by absorbing most of the Sun's harmful ultraviolet radiation.",
+      "UV index peaks near solar noon even on partly cloudy days, because thin clouds let much of the UV light pass through.",
+      "Sun dogs are bright spots that sometimes appear on either side of the Sun when ice crystals float in high clouds.",
+      "Mammatus clouds look like smooth pouches hanging under storm anvils and often appear after intense thunderstorm activity.",
+      "Lenticular clouds are smooth, lens-shaped clouds that form when moist air flows smoothly over mountain peaks.",
+      "Anemometers measure wind speed, while wind vanes show the direction the wind is blowing from.",
+      "A southwest wind means the wind is blowing from the southwest toward the northeast.",
+      "Trade winds blow steadily toward the Equator from the northeast in the Northern Hemisphere and southeast in the Southern Hemisphere.",
+      "The Doldrums near the Equator are famous among sailors for calm, unpredictable winds and sudden tropical squalls.",
+      "Troposphere means 'sphere of change' — nearly all of Earth's clouds, rain, and storms happen in this lowest layer.",
+      "The troposphere is thicker near the Equator (around 16–18 km) than near the poles (around 8 km).",
+      "Air is mostly nitrogen (about 78%) and oxygen (about 21%), with water vapor varying from near 0% to about 4%.",
+      "Water vapor is an invisible gas; what you actually see in clouds and steam is tiny liquid droplets or ice crystals.",
+      "Condensation nuclei — microscopic specks of sea salt, dust, or pollen — give water vapor a surface to form cloud droplets.",
+      "Near coastal cities, tiny sea-salt crystals lifted by ocean waves help seed coastal clouds and showers.",
+      "A gust front is the cool rush of wind you feel just before a thunderstorm arrives.",
+      "Shelf clouds are dramatic, low horizontal wedge clouds that roll ahead of a thunderstorm's cool outflow.",
+      "Supercell thunderstorms have a deep, persistently rotating updraft called a mesocyclone.",
+      "Snowflakes almost always have six sides because of the hexagonal crystal structure of frozen water molecules.",
+      "Graupel is soft, crumbly snow pellets coated with frozen cloud droplets — sometimes called soft hail.",
+      "Freezing rain falls as liquid water but freezes instantly on contact with sub-zero surfaces, creating a glaze of ice.",
+      "Frost forms directly from water vapor onto cold surfaces without first becoming liquid dew.",
+      "Black ice is a thin, transparent layer of ice on roads that blends into the dark asphalt underneath.",
+      "Wind chill only affects warm-blooded bodies and objects warmer than the air; it never drops the actual air temperature below zero.",
+      "A hygrometer is the instrument meteorologists use to measure relative humidity in the air.",
+      "Relative humidity of 100% does not mean the air is all water — it means the air holds all the water vapor it can at that temperature.",
+      "Cool air at 100% humidity actually holds far less total moisture than hot tropical air at 60% humidity.",
+      "Dew point is often a better measure of mugginess than relative humidity; dew points above 24°C feel noticeably oppressive.",
+      "Monsoon comes from the Arabic word 'mawsim', meaning season — referring to winds that reverse direction every season.",
+      "Ocean currents act like giant conveyor belts, carrying warm equatorial heat toward higher latitudes.",
+      "Storm surge — seawater pushed ashore by cyclone winds — is often more dangerous than a cyclone's wind gusts alone.",
+      "Rip currents can strengthen along beaches even when a distant storm is hundreds of kilometers offshore.",
+      "Swell waves generated by distant Indian Ocean storms can travel thousands of kilometers to reach Sri Lanka's south coast.",
+      "Barometric pressure at sea level averages about 1013.25 hectopascals (hPa), also written as millibars (mb).",
+      "Extremely intense tropical cyclones can drop central sea-level pressure below 900 hPa.",
+      "Altimeters in airplanes rely on local barometric pressure readings to calculate how high the aircraft is flying.",
+      "Contrails behind high-flying jets are artificial cirrus clouds formed when hot, moist exhaust freezes in frigid upper air.",
+      "Persistent contrails that linger for hours usually mean the upper atmosphere is quite humid.",
+      "Crepuscular rays are sunbeams streaming through gaps in clouds, appearing to fan out because of perspective.",
+      "A green flash is a brief emerald glint occasionally visible right as the Sun dips below a clear ocean horizon.",
+      "Red sprites and blue jets are rare electrical flashes that shoot upward from giant thunderstorms toward the edge of space.",
+      "Ball lightning is a rare, still-mysterious glowing sphere occasionally reported during thunderstorms.",
+      "The stratosphere warms with height because its ozone layer absorbs ultraviolet energy from the Sun.",
+      "Volcanic eruptions that inject sulfur aerosols into the stratosphere can temporarily cool global temperatures for a year or two.",
+      "Every year, roughly 500,000 cubic kilometers of water evaporate from Earth's oceans and land and return as precipitation.",
+      "Combining two different weather models — one AI and one physics-based — often reduces forecast errors compared to either model alone."
+];
 
     // Funny, relatable Sri Lankan weather quips by condition
     const LANKA_QUIPS = {
@@ -449,20 +835,26 @@
     const refreshBtn = document.getElementById('refreshBtn');
     const refreshIcon = document.getElementById('refreshIcon');
     const retryBtn = document.getElementById('retryBtn');
-    const toggleModelsBtn = document.getElementById('toggleModelsBtn');
-    const modelBreakdown = document.getElementById('modelBreakdown');
     const errorBox = document.getElementById('errorBox');
     const errorText = document.getElementById('errorText');
     const lastUpdated = document.getElementById('lastUpdated');
 
     const lankaQuipText = document.getElementById('lankaQuipText');
     const nextQuipBtn = document.getElementById('nextQuipBtn');
+    const funFactText = document.getElementById('funFactText');
+    const nextFactBtn = document.getElementById('nextFactBtn');
+    const factStatusBadge = document.getElementById('factStatusBadge');
+    const goHourlyHint = document.getElementById('goHourlyHint');
 
     const amoledToggleBtn = document.getElementById('amoledToggleBtn');
     const amoledIcon = document.getElementById('amoledIcon');
     const amoledLabel = document.getElementById('amoledLabel');
+    const amoledWaveRing = document.getElementById('amoledWaveRing');
+    const amoledWaveRipple = document.getElementById('amoledWaveRipple');
+    const amoledFallbackFlood = document.getElementById('amoledFallbackFlood');
 
     const agreementBadge = document.getElementById('agreementBadge');
+    const agreementBadgeHome = document.getElementById('agreementBadgeHome');
     const agreementDetail = document.getElementById('agreementDetail');
 
     const wnWeightSlider = document.getElementById('wnWeightSlider');
@@ -470,15 +862,18 @@
     const ecWeightLabel = document.getElementById('ecWeightLabel');
     const resetWeightBtn = document.getElementById('resetWeightBtn');
     const blendSummaryText = document.getElementById('blendSummaryText');
+    const blendSummaryHome = document.getElementById('blendSummaryHome');
 
-    const tabForecast = document.getElementById('tabForecast');
-    const tabSatellite = document.getElementById('tabSatellite');
-    const forecastView = document.getElementById('forecastView');
-    const satelliteView = document.getElementById('satelliteView');
+    const sectionDropdownBtn = document.getElementById('sectionDropdownBtn');
+    const sectionDropdownMenu = document.getElementById('sectionDropdownMenu');
+    const currentSectionIcon = document.getElementById('currentSectionIcon');
+    const currentSectionLabel = document.getElementById('currentSectionLabel');
+    const currentSectionSub = document.getElementById('currentSectionSub');
+    const sectionCounter = document.getElementById('sectionCounter');
+    const sectionChevron = document.getElementById('sectionChevron');
+    const swipeStage = document.getElementById('swipeStage');
+    const pageDots = document.getElementById('pageDots');
 
-    const rangeAllBtn = document.getElementById('rangeAllBtn');
-    const range7Btn = document.getElementById('range7Btn');
-    const rangeExtBtn = document.getElementById('rangeExtBtn');
     const dailyList = document.getElementById('dailyList');
     const chartSubtitle = document.getElementById('chartSubtitle');
 
@@ -491,8 +886,14 @@
     let selectedCity = CITIES[0];
     let wnWeightPct = 50;
     let isAmoled = false;
+    let isAmoledAnimating = false;
+    let activeTab = 'now';
     let currentQuipCategory = 'nice';
     let quipIndex = 0;
+    let weatherFactsPool = [...BUILT_IN_WEATHER_FACTS];
+    let factOrder = [];
+    let factPointer = 0;
+    let syncedExtraCount = 0;
 
     try {
       const savedCustom = localStorage.getItem('dinel_custom_city');
@@ -535,7 +936,281 @@
     let rainViewerTimeLabel = '';
     let lastSearchMatches = [];
 
-    // 3. Custom Sri Lankan Town Search (Open-Meteo Geocoding API filtered to countryCode=LK)
+    // 3. Horizontal Menu Bar & Swipeable Panels
+    function renderPageDots() {
+      pageDots.innerHTML = TAB_ORDER.map(tabId => {
+        const active = tabId === activeTab;
+        const cls = active
+          ? 'w-7 h-2 rounded-full bg-sky-400 transition-all duration-300'
+          : 'w-2 h-2 rounded-full bg-white/25 hover:bg-white/40 transition-all duration-300 cursor-pointer';
+        return `<button type="button" data-dot-tab="${tabId}" class="${cls}" aria-label="Go to ${tabId}"></button>`;
+      }).join('');
+    }
+
+    function openSectionDropdown() {
+      sectionDropdownMenu.classList.remove('hidden');
+      sectionDropdownBtn.setAttribute('aria-expanded', 'true');
+      sectionChevron.classList.add('rotate-180');
+    }
+
+    function closeSectionDropdown() {
+      sectionDropdownMenu.classList.add('hidden');
+      sectionDropdownBtn.setAttribute('aria-expanded', 'false');
+      sectionChevron.classList.remove('rotate-180');
+    }
+
+    function toggleSectionDropdown() {
+      if (sectionDropdownMenu.classList.contains('hidden')) openSectionDropdown();
+      else closeSectionDropdown();
+    }
+
+    function switchTab(nextTab, direction = 0) {
+      if (!TAB_ORDER.includes(nextTab)) return;
+      const prevIdx = TAB_ORDER.indexOf(activeTab);
+      const nextIdx = TAB_ORDER.indexOf(nextTab);
+      const slideDir = direction !== 0 ? direction : (nextIdx > prevIdx ? 1 : nextIdx < prevIdx ? -1 : 0);
+
+      activeTab = nextTab;
+
+      // Update drop-down trigger & option checkmarks
+      const meta = SECTION_META[activeTab];
+      if (meta) {
+        currentSectionIcon.textContent = meta.icon;
+        currentSectionLabel.textContent = meta.label;
+        currentSectionSub.textContent = meta.sub;
+      }
+      sectionCounter.textContent = `${nextIdx + 1} / ${TAB_ORDER.length}`;
+
+      sectionDropdownMenu.querySelectorAll('.section-option').forEach(btn => {
+        const isCurrent = btn.dataset.tab === activeTab;
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        btn.classList.toggle('bg-sky-500/15', isCurrent);
+        const check = btn.querySelector('.option-check');
+        if (check) check.classList.toggle('hidden', !isCurrent);
+      });
+      closeSectionDropdown();
+
+      // Toggle panels with crisp directional slide animation
+      swipeStage.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.remove('panel-enter-right', 'panel-enter-left');
+        if (panel.dataset.panel === activeTab) {
+          panel.classList.remove('hidden');
+          if (slideDir > 0) panel.classList.add('panel-enter-right');
+          else if (slideDir < 0) panel.classList.add('panel-enter-left');
+        } else {
+          panel.classList.add('hidden');
+        }
+      });
+
+      renderPageDots();
+
+      // Ensure Chart.js and Leaflet size accurately once visible
+      if (activeTab === 'trend' && allDailyDays.length) {
+        requestAnimationFrame(() => {
+          renderTrendChart(getFilteredDays());
+        });
+      }
+      if (activeTab === 'satellite') {
+        initSatelliteMapIfNeeded();
+      }
+    }
+
+    // Touch swipe handling on the main stage
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let isHorizontalSwipe = false;
+    let swipeLockedOut = false;
+
+    swipeStage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const target = e.target;
+      // Do not hijack drags on Leaflet map or range sliders
+      if (target.closest('#satelliteMap') || target.closest('input[type="range"]')) {
+        swipeLockedOut = true;
+        return;
+      }
+      swipeLockedOut = false;
+      isHorizontalSwipe = false;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+    }, { passive: true });
+
+    swipeStage.addEventListener('touchmove', (e) => {
+      if (swipeLockedOut || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+
+      if (!isHorizontalSwipe && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        isHorizontalSwipe = true;
+      }
+      if (isHorizontalSwipe) {
+        const activePanel = swipeStage.querySelector(`.tab-panel[data-panel="${activeTab}"]`);
+        if (activePanel) {
+          const damped = Math.max(-56, Math.min(56, dx * 0.35));
+          activePanel.style.transform = `translateX(${damped}px)`;
+          activePanel.style.transition = 'none';
+        }
+      }
+    }, { passive: true });
+
+    swipeStage.addEventListener('touchend', (e) => {
+      const activePanel = swipeStage.querySelector(`.tab-panel[data-panel="${activeTab}"]`);
+      if (activePanel) {
+        activePanel.style.transform = '';
+        activePanel.style.transition = '';
+      }
+      if (swipeLockedOut || !isHorizontalSwipe || !e.changedTouches.length) return;
+
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dt = Date.now() - touchStartTime;
+      const threshold = dt < 260 ? 32 : 60;
+      const currentIdx = TAB_ORDER.indexOf(activeTab);
+
+      if (dx < -threshold && currentIdx < TAB_ORDER.length - 1) {
+        switchTab(TAB_ORDER[currentIdx + 1], 1);
+      } else if (dx > threshold && currentIdx > 0) {
+        switchTab(TAB_ORDER[currentIdx - 1], -1);
+      }
+    }, { passive: true });
+
+    // 4. Sweeping Fluid AMOLED Transition
+    function applyAmoledTheme() {
+      document.body.classList.toggle('amoled', isAmoled);
+      amoledIcon.textContent = isAmoled ? '☀️' : '🌙';
+      amoledLabel.textContent = isAmoled ? 'AMOLED On' : 'AMOLED';
+      if (isAmoled) {
+        amoledToggleBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-400/20 text-sm font-semibold text-teal-200 border border-teal-400/40 transition cursor-pointer';
+      } else {
+        amoledToggleBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-sm font-semibold text-slate-100 border border-white/15 transition cursor-pointer';
+      }
+    }
+
+    function triggerFluidAmoledSweep(originEl, nextAmoledState) {
+      if (isAmoledAnimating) return;
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        isAmoled = nextAmoledState;
+        try { localStorage.setItem('dinel_amoled', String(isAmoled)); } catch (_) {}
+        applyAmoledTheme();
+        return;
+      }
+
+      isAmoledAnimating = true;
+      const rect = originEl.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      ) * 1.15;
+
+      const fluidEasing = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+      const sweepDuration = 1550;
+
+      // Primary liquid meniscus wave flowing outward from the button
+      const ringGradient = nextAmoledState
+        ? 'radial-gradient(circle, rgba(0,0,0,0) 56%, rgba(15,23,42,0.55) 74%, rgba(45,212,191,0.42) 88%, rgba(56,189,248,0.68) 95%, rgba(0,0,0,0) 100%)'
+        : 'radial-gradient(circle, rgba(14,165,233,0) 56%, rgba(14,165,233,0.35) 76%, rgba(56,189,248,0.52) 90%, rgba(224,242,254,0.55) 96%, rgba(0,0,0,0) 100%)';
+
+      const rippleGradient = nextAmoledState
+        ? 'radial-gradient(circle, rgba(0,0,0,0) 64%, rgba(56,189,248,0.26) 86%, rgba(45,212,191,0.38) 94%, rgba(0,0,0,0) 100%)'
+        : 'radial-gradient(circle, rgba(14,165,233,0) 64%, rgba(125,211,252,0.32) 88%, rgba(255,255,255,0.38) 95%, rgba(0,0,0,0) 100%)';
+
+      const targetScale = (endRadius * 2) / 32;
+
+      amoledWaveRing.style.left = `${x}px`;
+      amoledWaveRing.style.top = `${y}px`;
+      amoledWaveRing.style.background = ringGradient;
+
+      amoledWaveRing.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.25) rotate(0deg)', opacity: 0.95, borderRadius: '42% 58% 54% 46% / 48% 42% 58% 52%' },
+          { transform: `translate(-50%, -50%) scale(${targetScale * 0.35}) rotate(18deg)`, opacity: 0.88, borderRadius: '56% 44% 45% 55% / 54% 52% 48% 46%', offset: 0.32 },
+          { transform: `translate(-50%, -50%) scale(${targetScale * 0.72}) rotate(-12deg)`, opacity: 0.62, borderRadius: '47% 53% 56% 44% / 46% 55% 45% 54%', offset: 0.68 },
+          { transform: `translate(-50%, -50%) scale(${targetScale * 1.08}) rotate(8deg)`, opacity: 0, borderRadius: '50%' }
+        ],
+        { duration: sweepDuration + 120, easing: fluidEasing }
+      );
+
+      // Secondary trailing fluid ripple for a deeper liquid feel
+      amoledWaveRipple.style.left = `${x}px`;
+      amoledWaveRipple.style.top = `${y}px`;
+      amoledWaveRipple.style.background = rippleGradient;
+
+      amoledWaveRipple.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.2) rotate(0deg)', opacity: 0, borderRadius: '54% 46% 44% 56% / 52% 56% 44% 48%' },
+          { transform: `translate(-50%, -50%) scale(${targetScale * 0.28}) rotate(-15deg)`, opacity: 0.7, borderRadius: '45% 55% 55% 45% / 44% 50% 50% 56%', offset: 0.25 },
+          { transform: `translate(-50%, -50%) scale(${targetScale * 0.65}) rotate(14deg)`, opacity: 0.45, borderRadius: '53% 47% 48% 52% / 55% 45% 55% 45%', offset: 0.65 },
+          { transform: `translate(-50%, -50%) scale(${targetScale * 1.04}) rotate(-6deg)`, opacity: 0, borderRadius: '50%' }
+        ],
+        { duration: sweepDuration + 240, delay: 140, easing: fluidEasing }
+      );
+
+      // Use native View Transitions API when available for a slow, live liquid flood
+      if (typeof document.startViewTransition === 'function') {
+        const transition = document.startViewTransition(() => {
+          isAmoled = nextAmoledState;
+          try { localStorage.setItem('dinel_amoled', String(isAmoled)); } catch (_) {}
+          applyAmoledTheme();
+        });
+
+        transition.ready.then(() => {
+          const anim = document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius * 0.34}px at ${x}px ${y}px)`,
+                `circle(${endRadius * 0.72}px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`
+              ]
+            },
+            {
+              duration: sweepDuration,
+              easing: fluidEasing,
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+          anim.onfinish = () => { isAmoledAnimating = false; };
+        }).catch(() => {
+          isAmoledAnimating = false;
+        });
+        return;
+      }
+
+      // Smooth fallback slow fluid flood for older WebViews
+      amoledFallbackFlood.style.background = nextAmoledState
+        ? 'radial-gradient(circle at center, #000000 0%, #020617 82%, #0f172a 100%)'
+        : 'linear-gradient(135deg, #082f49 0%, #0f172a 50%, #042f2e 100%)';
+
+      const floodIn = amoledFallbackFlood.animate(
+        [
+          { clipPath: `circle(0px at ${x}px ${y}px)`, opacity: 0.94 },
+          { clipPath: `circle(${endRadius}px at ${x}px ${y}px)`, opacity: 1 }
+        ],
+        { duration: 1200, easing: fluidEasing, fill: 'forwards' }
+      );
+
+      floodIn.onfinish = () => {
+        isAmoled = nextAmoledState;
+        try { localStorage.setItem('dinel_amoled', String(isAmoled)); } catch (_) {}
+        applyAmoledTheme();
+
+        const fadeOut = amoledFallbackFlood.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 420, easing: 'ease-out', fill: 'forwards' }
+        );
+        fadeOut.onfinish = () => {
+          amoledFallbackFlood.style.opacity = '0';
+          isAmoledAnimating = false;
+        };
+      };
+    }
+
+    // 5. Custom Sri Lankan Town Search
     async function searchSriLankanTown(query) {
       const trimmed = query.trim();
       if (trimmed.length < 2) {
@@ -569,13 +1244,13 @@
             <button
               type="button"
               data-match-idx="${idx}"
-              class="w-full text-left px-4 py-2.5 hover:bg-white/10 transition flex items-center justify-between gap-2 cursor-pointer"
+              class="w-full text-left px-4 py-3 hover:bg-white/10 transition flex items-center justify-between gap-2 cursor-pointer"
             >
               <div>
                 <p class="text-sm font-semibold text-white">${place.name}</p>
                 <p class="text-xs text-slate-400">${regionParts || 'Sri Lanka'}</p>
               </div>
-              <span class="text-[11px] text-sky-300 shrink-0">${elev}</span>
+              <span class="text-xs text-sky-300 shrink-0">${elev}</span>
             </button>
           `;
         }).join('');
@@ -608,7 +1283,7 @@
       loadForecast();
     }
 
-    // 4. Sri Lankan Weather Quip picker
+    // 6. Sri Lankan Weather Quip picker
     function pickQuipCategory(temp, rain, cloud) {
       if (rain !== null && rain >= 2.0) return 'heavyRain';
       if (rain !== null && rain >= 0.3) return 'lightRain';
@@ -623,19 +1298,116 @@
       lankaQuipText.textContent = list[quipIndex % list.length];
     }
 
-    // 5. AMOLED Theme Management
-    function applyAmoledTheme() {
-      document.body.classList.toggle('amoled', isAmoled);
-      amoledIcon.textContent = isAmoled ? '☀️' : '🌙';
-      amoledLabel.textContent = isAmoled ? 'AMOLED On' : 'AMOLED';
-      if (isAmoled) {
-        amoledToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-teal-400/20 text-xs sm:text-sm font-semibold text-teal-200 border border-teal-400/40 transition cursor-pointer';
-      } else {
-        amoledToggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold text-slate-100 border border-white/15 transition cursor-pointer';
+    function shuffleIndices(length) {
+      const arr = Array.from({ length }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function loadCachedFacts() {
+      try {
+        const raw = localStorage.getItem('dinel_synced_facts_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          mergeNewFacts(parsed, false);
+        }
+      } catch (_) {}
+    }
+
+    function mergeNewFacts(incomingList, saveToStorage = true) {
+      const existing = new Set(weatherFactsPool.map(f => f.trim().toLowerCase()));
+      const addedIndices = [];
+      incomingList.forEach(item => {
+        if (typeof item !== 'string') return;
+        const clean = item.replace(/\s+/g, ' ').trim();
+        if (clean.length < 24 || clean.length > 220) return;
+        const key = clean.toLowerCase();
+        if (!existing.has(key)) {
+          existing.add(key);
+          weatherFactsPool.push(clean);
+          addedIndices.push(weatherFactsPool.length - 1);
+        }
+      });
+
+      if (addedIndices.length) {
+        syncedExtraCount = weatherFactsPool.length - BUILT_IN_WEATHER_FACTS.length;
+        addedIndices.forEach(idx => {
+          const insertAt = Math.min(factOrder.length, factPointer + 1 + Math.floor(Math.random() * Math.max(1, factOrder.length - factPointer)));
+          factOrder.splice(insertAt, 0, idx);
+        });
+        if (saveToStorage) {
+          try {
+            const extraOnly = weatherFactsPool.slice(BUILT_IN_WEATHER_FACTS.length).slice(-120);
+            localStorage.setItem('dinel_synced_facts_v1', JSON.stringify(extraOnly));
+          } catch (_) {}
+        }
+        renderFunFact();
       }
     }
 
-    // 6. Weighted blend helper
+    function renderFunFact() {
+      if (!factOrder.length) {
+        factOrder = shuffleIndices(weatherFactsPool.length);
+        factPointer = 0;
+      }
+      const idx = factOrder[factPointer % factOrder.length];
+      funFactText.textContent = weatherFactsPool[idx] || BUILT_IN_WEATHER_FACTS[0];
+      const syncTag = syncedExtraCount > 0 ? ` • +${syncedExtraCount} synced` : '';
+      factStatusBadge.textContent = `${(factPointer % factOrder.length) + 1} / ${weatherFactsPool.length}${syncTag}`;
+    }
+
+    function showNextFunFact() {
+      factPointer++;
+      if (factPointer >= factOrder.length) {
+        factOrder = shuffleIndices(weatherFactsPool.length);
+        factPointer = 0;
+      }
+      renderFunFact();
+    }
+
+    async function syncLiveWeatherFacts() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const freshFacts = [];
+
+      // 1) Sync from your GitHub repo's facts.json (add new facts anytime without rebuilding the APK)
+      try {
+        const res = await fetch(`${REMOTE_FACTS_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.facts) ? data.facts : []);
+          list.forEach(f => { if (typeof f === 'string') freshFacts.push(f); });
+        }
+      } catch (_) {}
+
+      // 2) Pull 2 fresh meteorology summaries from Wikipedia's keyless REST API
+      try {
+        const picks = shuffleIndices(WIKI_WEATHER_TOPICS.length).slice(0, 2).map(i => WIKI_WEATHER_TOPICS[i]);
+        const responses = await Promise.all(
+          picks.map(topic =>
+            fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`)
+              .then(r => (r.ok ? r.json() : null))
+              .catch(() => null)
+          )
+        );
+        responses.forEach(doc => {
+          if (!doc || typeof doc.extract !== 'string') return;
+          const firstSentence = doc.extract.split(/(?<=[.!?])\s+/)[0];
+          if (firstSentence && firstSentence.length >= 35 && firstSentence.length <= 210) {
+            freshFacts.push(firstSentence);
+          }
+        });
+      } catch (_) {}
+
+      if (freshFacts.length) {
+        mergeNewFacts(freshFacts, true);
+      }
+    }
+
+    // 7. Weighted blend helper
     function blendValues(wnVal, ecVal, decimals = 1) {
       const validWn = typeof wnVal === 'number' && !Number.isNaN(wnVal);
       const validEc = typeof ecVal === 'number' && !Number.isNaN(ecVal);
@@ -655,15 +1427,16 @@
       blendSummaryText.innerHTML =
         `Blended <span class="font-semibold text-white">${wnWeightPct}% WeatherNext 3</span> &amp; ` +
         `<span class="font-semibold text-white">${ecPct}% ECMWF IFS</span>.`;
+      blendSummaryHome.textContent = `${wnWeightPct}% WeatherNext 3 • ${ecPct}% ECMWF`;
     }
 
-    // 7. Render Sri Lankan City Switcher pills
+    // 8. Render Sri Lankan City Switcher pills
     function renderCityButtons() {
       cityButtons.innerHTML = CITIES.map(city => {
         const isActive = city.id === selectedCity.id;
         const cls = isActive
-          ? 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 shadow cursor-pointer transition'
-          : 'dw-pill-idle px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 cursor-pointer transition';
+          ? 'px-4 py-2 rounded-full text-sm font-semibold bg-sky-500 text-slate-950 shadow cursor-pointer transition shrink-0'
+          : 'dw-pill-idle px-4 py-2 rounded-full text-sm font-medium bg-white/10 hover:bg-white/20 text-slate-200 border border-white/10 cursor-pointer transition shrink-0';
         return `<button type="button" data-city-id="${city.id}" class="${cls}">${city.name}</button>`;
       }).join('');
     }
@@ -682,7 +1455,7 @@
       loadForecast();
     }
 
-    // 8. Condition icon + label helper
+    // 9. Condition icon + label helper
     function describeWeather(rainMm, cloudPct, isDaily = false) {
       const heavyThreshold = isDaily ? 15.0 : 2.0;
       const lightThreshold = isDaily ? 1.5 : 0.3;
@@ -693,7 +1466,6 @@
       return { emoji: '☀️', label: 'Mostly Clear' };
     }
 
-    // 9. Current hour prefix in Asia/Colombo
     function getCurrentColomboHourPrefix() {
       const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Colombo',
@@ -722,6 +1494,13 @@
     }
 
     // 10. Compute 24-hour Model Agreement
+    function setAgreementBadges(text, colorClasses) {
+      agreementBadge.textContent = text;
+      agreementBadge.className = `inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full border ${colorClasses}`;
+      agreementBadgeHome.textContent = text;
+      agreementBadgeHome.className = `inline-flex sm:self-end items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border ${colorClasses}`;
+    }
+
     function updateModelAgreement(wnH, ecH, ecByTime, startIdx) {
       let tempDiffSum = 0;
       let rainDiffSum = 0;
@@ -750,8 +1529,7 @@
       }
 
       if (tempCount === 0) {
-        agreementBadge.textContent = 'Agreement Unavailable';
-        agreementBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-500/30 bg-slate-500/15 text-slate-200';
+        setAgreementBadges('Agreement Unavailable', 'border-slate-500/30 bg-slate-500/15 text-slate-200');
         agreementDetail.textContent = 'Need both models to compute 24-hour agreement.';
         return;
       }
@@ -760,16 +1538,13 @@
       const avgRainDiff = rainCount > 0 ? rainDiffSum / rainCount : 0;
 
       if (avgTempDiff <= 1.2 && avgRainDiff <= 0.8) {
-        agreementBadge.textContent = '● High Model Agreement';
-        agreementBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 text-emerald-300';
+        setAgreementBadges('● High Agreement', 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300');
         agreementDetail.textContent = `Rare as an empty bus at 5 PM! Next 24h gap: ±${avgTempDiff.toFixed(1)}°C & ±${avgRainDiff.toFixed(1)} mm/hr.`;
       } else if (avgTempDiff <= 2.5 && avgRainDiff <= 2.5) {
-        agreementBadge.textContent = '● Moderate Agreement';
-        agreementBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-400/30 bg-amber-500/15 text-amber-200';
+        setAgreementBadges('● Moderate Agreement', 'border-amber-400/30 bg-amber-500/15 text-amber-200');
         agreementDetail.textContent = `Mostly on the same page (±${avgTempDiff.toFixed(1)}°C & ±${avgRainDiff.toFixed(1)} mm/hr over 24h).`;
       } else {
-        agreementBadge.textContent = '● Models Diverge';
-        agreementBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border border-rose-400/30 bg-rose-500/15 text-rose-200';
+        setAgreementBadges('● Models Diverge', 'border-rose-400/30 bg-rose-500/15 text-rose-200');
         agreementDetail.textContent = `Arguing like a Colombo roundabout (±${avgTempDiff.toFixed(1)}°C & ±${avgRainDiff.toFixed(1)} mm/hr).`;
       }
     }
@@ -908,8 +1683,8 @@
               borderColor: '#fbbf24',
               backgroundColor: 'rgba(251, 191, 36, 0.15)',
               borderWidth: 2.5,
-              pointRadius: 3,
-              pointHoverRadius: 5,
+              pointRadius: 3.5,
+              pointHoverRadius: 6,
               tension: 0.3,
               yAxisID: 'yTemp'
             },
@@ -919,9 +1694,9 @@
               data: lows,
               borderColor: '#2dd4bf',
               backgroundColor: 'rgba(45, 212, 191, 0.12)',
-              borderWidth: 2,
-              pointRadius: 2.5,
-              pointHoverRadius: 5,
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointHoverRadius: 6,
               tension: 0.3,
               yAxisID: 'yTemp'
             },
@@ -979,10 +1754,12 @@
     function renderDailyList() {
       if (!allDailyDays.length) return;
       const filtered = getFilteredDays();
-      renderTrendChart(filtered);
+      if (activeTab === 'trend') {
+        renderTrendChart(filtered);
+      }
 
       if (!filtered.length) {
-        dailyList.innerHTML = '<div class="text-center text-sm text-slate-400 py-6">No days in this range.</div>';
+        dailyList.innerHTML = '<div class="text-center text-sm text-slate-400 py-8">No days in this range.</div>';
         return;
       }
 
@@ -992,30 +1769,30 @@
           : 'bg-teal-500/15 text-teal-200 border-teal-400/25';
 
         return `
-          <div class="py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-[155px]">
-              <span class="text-2xl w-8 text-center select-none" aria-hidden="true">${d.emoji}</span>
+          <div class="py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-[175px]">
+              <span class="text-4xl w-11 text-center select-none" aria-hidden="true">${d.emoji}</span>
               <div>
-                <p class="text-sm font-semibold text-white">Day ${d.dayNum} • ${d.label}</p>
-                <p class="text-xs text-slate-400">${d.condition}</p>
+                <p class="text-base font-bold text-white">Day ${d.dayNum} • ${d.label}</p>
+                <p class="text-xs sm:text-sm text-slate-400">${d.condition}</p>
               </div>
             </div>
 
-            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${badgeClass}">
+            <span class="text-[11px] font-medium px-3 py-1 rounded-full border ${badgeClass}">
               ${d.source}
             </span>
 
-            <div class="flex items-center gap-4 text-sm ml-auto">
+            <div class="flex items-center gap-5 text-sm sm:text-base ml-auto">
+              <div class="text-right min-w-[70px]">
+                <span class="text-sky-300 font-bold">${d.rain} mm</span>
+                <p class="text-xs text-slate-400">Rain</p>
+              </div>
               <div class="text-right min-w-[66px]">
-                <span class="text-sky-300 font-semibold">${d.rain} mm</span>
-                <p class="text-[11px] text-slate-400">Rain</p>
+                <span class="text-teal-300 font-bold">${d.maxWind} km/h</span>
+                <p class="text-xs text-slate-400">Wind</p>
               </div>
-              <div class="text-right min-w-[58px]">
-                <span class="text-teal-300 font-semibold">${d.maxWind} km/h</span>
-                <p class="text-[11px] text-slate-400">Wind</p>
-              </div>
-              <div class="text-right min-w-[82px]">
-                <span class="font-bold text-white">${d.maxT}°</span>
+              <div class="text-right min-w-[92px]">
+                <span class="font-extrabold text-white text-base sm:text-lg">${d.maxT}°</span>
                 <span class="text-slate-400"> / ${d.minT}°</span>
               </div>
             </div>
@@ -1096,11 +1873,11 @@
 
         const hourLabel = tStr.slice(11, 16);
         cards.push(`
-          <div class="dw-subcard rounded-2xl bg-slate-900/50 border border-white/10 p-3 text-center flex flex-col items-center gap-1">
-            <span class="text-xs font-medium text-slate-400">${hourLabel}</span>
-            <span class="text-2xl my-0.5" aria-hidden="true">${hCond.emoji}</span>
-            <span class="text-base font-bold text-white">${tBlend !== null ? `${tBlend}°` : '--'}</span>
-            <span class="text-xs text-sky-300">${rBlend !== null ? `${rBlend} mm` : '--'}</span>
+          <div class="dw-subcard rounded-3xl bg-slate-900/50 border border-white/10 p-4 sm:p-5 text-center flex flex-col items-center gap-2">
+            <span class="text-xs sm:text-sm font-semibold text-slate-400">${hourLabel}</span>
+            <span class="text-4xl my-1 select-none" aria-hidden="true">${hCond.emoji}</span>
+            <span class="text-xl font-extrabold text-white">${tBlend !== null ? `${tBlend}°` : '--'}</span>
+            <span class="text-xs sm:text-sm font-medium text-sky-300">💧 ${rBlend !== null ? `${rBlend} mm` : '--'}</span>
           </div>
         `);
       }
@@ -1112,16 +1889,11 @@
 
     function setRangeFilter(range) {
       activeRange = range;
-      const buttons = [
-        [rangeAllBtn, 'all'],
-        [range7Btn, '7'],
-        [rangeExtBtn, 'ext']
-      ];
-      buttons.forEach(([btn, key]) => {
-        if (key === range) {
-          btn.className = 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer';
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        if (btn.dataset.range === range) {
+          btn.className = 'range-btn px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold cursor-pointer';
         } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer';
+          btn.className = 'range-btn px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer';
         }
       });
       renderDailyList();
@@ -1216,11 +1988,11 @@
     async function applySatelliteLayer(layerType) {
       activeSatLayer = layerType;
       if (layerType === 'ir') {
-        layerIrBtn.className = 'px-3 py-1.5 rounded-lg bg-teal-400 text-slate-950 font-semibold cursor-pointer';
-        layerNasaBtn.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer';
+        layerIrBtn.className = 'px-3.5 py-2 rounded-lg bg-teal-400 text-slate-950 font-semibold cursor-pointer';
+        layerNasaBtn.className = 'px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer';
       } else {
-        layerNasaBtn.className = 'px-3 py-1.5 rounded-lg bg-teal-400 text-slate-950 font-semibold cursor-pointer';
-        layerIrBtn.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer';
+        layerNasaBtn.className = 'px-3.5 py-2 rounded-lg bg-teal-400 text-slate-950 font-semibold cursor-pointer';
+        layerIrBtn.className = 'px-3.5 py-2 rounded-lg text-slate-300 hover:text-white font-medium cursor-pointer';
       }
 
       if (!satMap || typeof L === 'undefined') return;
@@ -1267,11 +2039,11 @@
         cityMarker.setPopupContent(`<strong>${selectedCity.name}</strong><br/>Dinel Weather Forecast Point`);
       } else {
         cityMarker = L.circleMarker([selectedCity.lat, selectedCity.lon], {
-          radius: 7,
+          radius: 8,
           color: '#38bdf8',
           fillColor: '#0ea5e9',
           fillOpacity: 0.9,
-          weight: 2
+          weight: 2.5
         }).addTo(satMap).bindPopup(`<strong>${selectedCity.name}</strong><br/>Dinel Weather Forecast Point`);
       }
       satMap.panTo([selectedCity.lat, selectedCity.lon], { animate: true });
@@ -1300,29 +2072,47 @@
         setTimeout(() => {
           satMap.invalidateSize();
           updateCityMarkerOnMap();
-        }, 60);
+        }, 80);
       }
     }
 
-    // 16. View Switching & Event Listeners
-    function switchView(view) {
-      if (view === 'satellite') {
-        forecastView.classList.add('hidden');
-        satelliteView.classList.remove('hidden');
-        tabSatellite.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition cursor-pointer';
-        tabForecast.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:text-white transition cursor-pointer';
-        tabSatellite.setAttribute('aria-selected', 'true');
-        tabForecast.setAttribute('aria-selected', 'false');
-        initSatelliteMapIfNeeded();
-      } else {
-        satelliteView.classList.add('hidden');
-        forecastView.classList.remove('hidden');
-        tabForecast.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 transition cursor-pointer';
-        tabSatellite.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:text-white transition cursor-pointer';
-        tabForecast.setAttribute('aria-selected', 'true');
-        tabSatellite.setAttribute('aria-selected', 'false');
+    // 16. Event Listeners
+    sectionDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSectionDropdown();
+    });
+
+    sectionDropdownMenu.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!sectionDropdownBtn.contains(e.target) && !sectionDropdownMenu.contains(e.target)) {
+        closeSectionDropdown();
       }
-    }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSectionDropdown();
+    });
+
+    pageDots.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-dot-tab]');
+      if (btn) switchTab(btn.dataset.dotTab);
+    });
+
+    goHourlyHint.addEventListener('click', () => switchTab('hourly', 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      const idx = TAB_ORDER.indexOf(activeTab);
+      if (e.key === 'ArrowRight' && idx < TAB_ORDER.length - 1) {
+        switchTab(TAB_ORDER[idx + 1], 1);
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        switchTab(TAB_ORDER[idx - 1], -1);
+      }
+    });
 
     townSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1347,10 +2137,10 @@
       renderLankaQuip();
     });
 
+    nextFactBtn.addEventListener('click', showNextFunFact);
+
     amoledToggleBtn.addEventListener('click', () => {
-      isAmoled = !isAmoled;
-      try { localStorage.setItem('dinel_amoled', String(isAmoled)); } catch (_) {}
-      applyAmoledTheme();
+      triggerFluidAmoledSweep(amoledToggleBtn, !isAmoled);
     });
 
     cityButtons.addEventListener('click', (e) => {
@@ -1373,8 +2163,9 @@
       renderForecastFromCache();
     });
 
-    tabForecast.addEventListener('click', () => switchView('forecast'));
-    tabSatellite.addEventListener('click', () => switchView('satellite'));
+    document.querySelectorAll('.range-btn').forEach(btn => {
+      btn.addEventListener('click', () => setRangeFilter(btn.dataset.range));
+    });
 
     layerIrBtn.addEventListener('click', () => applySatelliteLayer('ir'));
     layerNasaBtn.addEventListener('click', () => applySatelliteLayer('nasa'));
@@ -1384,30 +2175,28 @@
       }
     });
 
-    rangeAllBtn.addEventListener('click', () => setRangeFilter('all'));
-    range7Btn.addEventListener('click', () => setRangeFilter('7'));
-    rangeExtBtn.addEventListener('click', () => setRangeFilter('ext'));
-
     refreshBtn.addEventListener('click', () => {
       rainViewerIrUrl = null;
       loadForecast();
+      syncLiveWeatherFacts();
       if (satMap && activeSatLayer === 'ir') {
         applySatelliteLayer('ir');
       }
     });
     retryBtn.addEventListener('click', loadForecast);
-    toggleModelsBtn.addEventListener('click', () => {
-      const isHidden = modelBreakdown.classList.toggle('hidden');
-      toggleModelsBtn.textContent = isHidden ? 'Show Model Breakdown' : 'Hide Model Breakdown';
-    });
 
     // Initial render
     cityTitle.textContent = `${selectedCity.name}, Sri Lanka`;
     renderCityButtons();
+    renderPageDots();
     applyAmoledTheme();
     updateWeightLabels();
+    loadCachedFacts();
+    factOrder = shuffleIndices(weatherFactsPool.length);
     renderLankaQuip();
+    renderFunFact();
     loadForecast();
+    syncLiveWeatherFacts();
   </script>
 </body>
 </html>
