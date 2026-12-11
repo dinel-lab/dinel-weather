@@ -34,6 +34,77 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Apply custom Dinel Weather app icon
+        run: |
+          if [ -f "icon.png" ]; then
+            python3 -m pip install --quiet pillow
+            python3 - << 'PYEOF'
+          import os, glob
+          from PIL import Image, ImageDraw
+
+          img = Image.open("icon.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+
+          for pattern in [
+              "drawable*/ic_launcher_foreground.*",
+              "drawable*/ic_launcher_background.*",
+              "mipmap-anydpi-v26/ic_launcher*.xml",
+          ]:
+              for fpath in glob.glob(os.path.join(res_dir, pattern)):
+                  os.remove(fpath)
+
+          launcher_sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          fg_sizes = {
+              "mipmap-mdpi": 108,
+              "mipmap-hdpi": 162,
+              "mipmap-xhdpi": 216,
+              "mipmap-xxhdpi": 324,
+              "mipmap-xxxhdpi": 432,
+          }
+
+          for folder, size in launcher_sizes.items():
+              target_dir = os.path.join(res_dir, folder)
+              os.makedirs(target_dir, exist_ok=True)
+              resized = img.resize((size, size), Image.LANCZOS)
+              resized.save(os.path.join(target_dir, "ic_launcher.png"), "PNG")
+
+              mask = Image.new("L", (size, size), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
+              round_img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              round_img.paste(resized, (0, 0), mask)
+              round_img.save(os.path.join(target_dir, "ic_launcher_round.png"), "PNG")
+
+          for folder, size in fg_sizes.items():
+              target_dir = os.path.join(res_dir, folder)
+              os.makedirs(target_dir, exist_ok=True)
+              canvas = Image.new("RGBA", (size, size), (6, 44, 67, 255))
+              inner = int(size * 0.72)
+              resized = img.resize((inner, inner), Image.LANCZOS)
+              offset = (size - inner) // 2
+              canvas.paste(resized, (offset, offset), resized)
+              canvas.save(os.path.join(target_dir, "ic_launcher_foreground.png"), "PNG")
+
+          anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+          os.makedirs(anydpi_dir, exist_ok=True)
+          adaptive_xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n'
+          for fname in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(os.path.join(anydpi_dir, fname), "w", encoding="utf-8") as f:
+                  f.write(adaptive_xml)
+
+          values_dir = os.path.join(res_dir, "values")
+          os.makedirs(values_dir, exist_ok=True)
+          with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#062c43</color>\n</resources>\n')
+          print("Applied custom Dinel Weather Android adaptive & legacy icons.")
+          PYEOF
+          fi
+
       - name: Build Debug APK
         working-directory: android
         run: |
@@ -47,4 +118,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DinelWeather-APK
-          path: DinelWeather.apk
+          pat
+          h: DinelWeather.apk
