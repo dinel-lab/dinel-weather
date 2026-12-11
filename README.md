@@ -13,9 +13,13 @@
 
 ## ✨ Key Features
 
+### 📱 Clean, Swipeable Mobile Interface
+- **Drop-Down Menu & Swipe Navigation**: Switch smoothly between **Now**, **Next 12 Hours**, **Temp & Rain Trend**, **20-Day Forecast**, **Satellite View**, and **Settings** using either the highlighted **☰ Menu** drop-down or simple left/right swipes.
+- **Clutter-Free Home Screen**: Spacious cards and bold weather icons built for quick glances on mobile screens.
+
 ### 🧠 Smart Blended Forecasting
 - **Dual-Model Accuracy**: Combines WeatherNext 3 and ECMWF IFS into a single unified forecast.
-- **Custom Model Slider**: Adjust the balance between WeatherNext 3 and ECMWF anytime, or view the raw numbers from each model side by side.
+- **Custom Model Balance (Settings)**: Adjust the slider between WeatherNext 3 and ECMWF anytime, or inspect the raw numbers from each model side by side.
 - **24-Hour Model Agreement**: Instantly see how closely both models agree on rain, wind, and temperature over the next 24 hours.
 
 ### 🇱🇰 Built for All of Sri Lanka
@@ -23,16 +27,20 @@
 - **Custom Town Search**: Search any Sri Lankan town or city (such as Negombo, Ella, Matara, or Kandana) for instant local forecasts.
 - **Lanka Vibes**: Lighthearted Sri Lankan weather quips tailored to current conditions.
 
+### 💡 105+ Live-Syncing Weather Facts
+- **Endless Discovery**: Includes 105 built-in weather facts on a non-repeating shuffle deck right under the app title.
+- **Automatic Online Sync**: Pulls fresh facts automatically from `facts.json` in this repository and live meteorology feeds whenever you're connected.
+
 ### 📊 Charts, Hourly & 20-Day Outlook
-- **Next 12 Hours**: Hour-by-hour temperature, rain, and wind breakdown.
+- **Next 12 Hours**: Hour-by-hour temperature, rain, and cloud breakdown.
 - **Interactive Charts**: Visual temperature and rainfall trend graphs powered by Chart.js.
-- **20-Day Extended Forecast**: Days 1–15 powered by blended WeatherNext 3 + ECMWF, and Days 16–20 extended via GFS Ensemble—with quick filters for 7 days, 20 days, or late-range outlook.
+- **20-Day Extended Forecast**: Days 1–15 powered by blended WeatherNext 3 + ECMWF, and Days 16–20 extended via GFS Ensemble—with quick filters for **All 20 Days**, **7 Days**, or **Days 16–20**.
 
 ### 🛰️ Sri Lanka Satellite View
-- **Live Map Layers**: Interactive Leaflet map featuring Esri World Imagery, RainViewer IR cloud radar, and NASA GIBS MODIS satellite views.
+- **Live Map Layers**: Interactive Leaflet map featuring Esri World Imagery, RainViewer IR cloud radar, and NASA GIBS MODIS satellite views with adjustable opacity.
 
-### 🌙 AMOLED Night Mode
-- **True-Black Theme**: Battery-saving AMOLED dark mode designed for comfortable viewing day or night.
+### 🌙 Fluid AMOLED Night Mode
+- **True-Black Theme**: Battery-saving AMOLED dark mode with a smooth, sweeping liquid wave transition flowing straight from the AMOLED button.
 
 ---
 
@@ -41,8 +49,8 @@
 You can download the latest Android installer directly from this repository without Android Studio:
 
 1. Open the **Actions** tab at the top of this GitHub page.
-2. Click the latest green **Build Dinel Weather APK** workflow run.
-3. Scroll down to **Artifacts** and download **`DinelWeather.apk`**.
+2. Tap the latest green **Build Dinel Weather APK** workflow run.
+3. Scroll down to **Artifacts** and download **`DinelWeather-APK`**.
 4. Unzip the downloaded file on your phone and tap **`DinelWeather.apk`** to install.
 
 ---
@@ -53,7 +61,7 @@ You can download the latest Android installer directly from this repository with
 | :--- | :--- |
 | **Forecast Models** | Open-Meteo (WeatherNext 3, ECMWF IFS, GFS Ensemble) |
 | **Town Search** | Open-Meteo Geocoding API (Sri Lanka) |
+| **Weather Facts Sync** | Built-in 105-fact deck + GitHub `facts.json` + Wikipedia REST API |
 | **Satellite & Maps** | Leaflet, Esri World Imagery, RainViewer, NASA GIBS |
 | **Charts & UI** | Chart.js, Tailwind CSS |
-| **Android Build** | Capacitor +
-GitHub Actions |
+| **Android Build** | Capacitor + GitHub Actions |
