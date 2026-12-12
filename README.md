@@ -2,11 +2,6 @@
 
 ### Hyper-accurate Sri Lankan weather powered by Google DeepMind WeatherNext 3 & ECMWF IFS
 
-[https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-0ea5e9?style=flat-square]
-[https://img.shields.io/badge/Built%20With-Capacitor%20%2B%20Tailwind%20CSS-38bdf8?style=flat-square]
-[https://img.shields.io/badge/Weather%20Data-Open--Meteo%20APIs-22c55e?style=flat-square]
-[https://img.shields.io/badge/Price-100%25%20Free-a855f7?style=flat-square]
-
 **Dinel Weather** is a free, fast, and lightweight weather app built for Sri Lanka. Instead of relying on a single forecast source, it blends **Google DeepMind's WeatherNext 3** AI model with Europe's **ECMWF IFS** physics model into one clear forecast—packaged as both a web app and a native Android APK.
 
 ---
@@ -52,8 +47,8 @@ Dinel Weather 2.0 introduces a custom haptic feedback engine choreographed direc
 - **Custom Town Search**: Search any Sri Lankan town or city (such as Negombo, Ella, Matara, or Kandana) for instant local forecasts.
 - **Lanka Vibes**: Lighthearted Sri Lankan weather quips tailored to current conditions.
 
-### 💡 105+ Live-Syncing Weather Facts
-- **Endless Discovery**: Includes 105 built-in weather facts on a non-repeating shuffle deck right under the app title.
+### 💡 100+ Live-Syncing Weather Facts
+- **Endless Discovery**: Includes built-in weather facts on a non-repeating shuffle deck right under the app title.
 - **Automatic Online Sync**: Pulls fresh facts automatically from `facts.json` in this repository and live meteorology feeds whenever you're connected.
 
 ### 📊 Charts, Hourly & 20-Day Outlook
