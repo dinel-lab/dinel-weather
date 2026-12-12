@@ -11,6 +11,31 @@
 
 ---
 
+## 🎉 What's New in Version 2.0
+
+### 📳 Tactile Feedback & Animation-Synced Haptics
+Dinel Weather 2.0 introduces a custom haptic feedback engine choreographed directly to the app's animations so every interaction feels physical and responsive on Android:
+- **Pull-to-Refresh Detent & Release Pulses**: Swipe down from the top of the screen for rubber-band pull physics, a crisp detent buzz the moment you cross the release threshold, a double-tap pulse on release, and a soft confirmation tap when live weather finishes updating.
+- **AMOLED Liquid-Wave Ripple**: Toggling True-Black AMOLED Night Mode triggers a rhythmic multi-pulse vibration pattern timed to the sweeping liquid wavefront animation.
+- **Slider & Timeline Detents**: Subtle tactile ticks when scrubbing the **WeatherNext 3 (+12h)** rain timeline or snapping the model blend slider to 50/50 and endpoints.
+- **Responsive UI Taps**: Distinct light taps for opening and closing the top-right Menu, full-screen pages, metric popups, Lanka Vibes, and weather facts.
+
+### 🎨 Tropical Calm UI Overhaul & Full-Screen Views
+- **Clean, Readable Design**: Serene Tropical Calm interface with larger typography, safe-area mobile spacing, and zero text clipping on narrow screens.
+- **Highlighted Top-Right Menu & Full-Screen Pages**: **20-Day Forecast**, **Next 12 Hours**, **Temp & Rain Chart**, **Satellite View**, and **Settings** now open edge-to-edge full screen with a **← Back** bar.
+- **Tappable Metric Popups**: Tap **Rain**, **Clouds**, or **Wind** on the homepage for 3–6 hour trends, side-by-side WeatherNext 3 vs. ECMWF readings, and one-tap shortcuts straight into the rain and cloud satellite maps.
+- **Model Agreement Explainer (`?`)**: Tap the question mark beside Model Agreement for a plain-English breakdown of how closely both models agree.
+- **Update Welcome Popup**: Automatically highlights what's new the first time you open the app after updating (and stays accessible anytime under **Settings → Version 2.0**).
+
+### 🛰️ Upgraded Satellite View & WeatherNext 3 Rain Radar
+- **⛈️ Clouds + Rain (Default)**: Gap-free **NASA VIIRS Suomi-NPP** true-color clouds paired with **NASA GPM IMERG** 30-minute satellite precipitation over Sri Lanka.
+- **🧠 WeatherNext 3 Rain (+12h)**: Interactive 70-point WeatherNext 3 forecast rain heatmap across Sri Lanka with a **▶ Play / Now → +12h** time scrubber and peak rainfall readouts.
+
+### 🇱🇰 Next-3-Hour Lanka Vibes & 105+ Live Weather Facts
+- **3-Hour Forecast-Matched Lanka Vibes**: Dynamically adapts quips to the next 3 hours of rain, temperature, wind, cloud cover, and time of day (including incoming rain times and clearing skies).
+- **Live-Syncing Weather Facts**: 105+ non-repeating weather facts with automatic online sync
+- ing.
+
 ## ✨ Key Features
 
 ### 📱 Clean, Swipeable Mobile Interface
