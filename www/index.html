@@ -1151,18 +1151,81 @@
     let latestMetricSnapshot = null;
     let lastSearchMatches = [];
 
-    // 0. Tactile Feedback / Haptics Engine (synced to animations)
+    // 0. Tactile Feedback / Haptics Engine (Native Capacitor Haptics + Web Vibration fallback)
     const HAPTICS = {
+      tap: 'tap',
+      soft: 'soft',
+      detent: 'detent',
+      release: 'release',
+      done: 'done',
+      wave: 'wave'
+    };
+
+    const WEB_VIBRATE_PATTERNS = {
       tap: 10,
       soft: 7,
-      detent: 8,
-      release: [12, 35, 18],
-      done: 10,
+      detent: 12,
+      release: [14, 38, 20],
+      done: 12,
       wave: [12, 75, 18, 100, 22, 120, 14]
     };
 
-    function triggerHaptic(pattern) {
+    function getNativeHaptics() {
       try {
+        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics
+          ? window.Capacitor.Plugins.Haptics
+          : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function triggerHaptic(cue) {
+      const capHaptics = getNativeHaptics();
+      if (capHaptics) {
+        try {
+          if (cue === 'tap') {
+            capHaptics.impact({ style: 'LIGHT' });
+            return;
+          }
+          if (cue === 'soft') {
+            if (typeof capHaptics.selectionChanged === 'function') {
+              capHaptics.selectionChanged();
+            } else {
+              capHaptics.impact({ style: 'LIGHT' });
+            }
+            return;
+          }
+          if (cue === 'detent') {
+            capHaptics.impact({ style: 'MEDIUM' });
+            return;
+          }
+          if (cue === 'release') {
+            capHaptics.impact({ style: 'HEAVY' });
+            setTimeout(() => { try { capHaptics.impact({ style: 'LIGHT' }); } catch (_) {} }, 55);
+            return;
+          }
+          if (cue === 'done') {
+            if (typeof capHaptics.notification === 'function') {
+              capHaptics.notification({ type: 'SUCCESS' });
+            } else {
+              capHaptics.impact({ style: 'LIGHT' });
+            }
+            return;
+          }
+          if (cue === 'wave') {
+            capHaptics.impact({ style: 'LIGHT' });
+            setTimeout(() => { try { capHaptics.impact({ style: 'MEDIUM' }); } catch (_) {} }, 90);
+            setTimeout(() => { try { capHaptics.impact({ style: 'HEAVY' }); } catch (_) {} }, 210);
+            setTimeout(() => { try { capHaptics.impact({ style: 'LIGHT' }); } catch (_) {} }, 360);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Browser preview / fallback via Web Vibration API
+      try {
+        const pattern = typeof cue === 'string' ? (WEB_VIBRATE_PATTERNS[cue] || 10) : cue;
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           navigator.vibrate(pattern);
         }
